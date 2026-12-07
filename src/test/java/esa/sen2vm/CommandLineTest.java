@@ -213,14 +213,41 @@ public class CommandLineTest {
                 "-p", "src/test/resources/params_base.json",
             };
 
-            LOGGER.info("We expect an Issue as Schemas are NOK");
             Sen2VM.main(args);
+            LOGGER.info("We expect an Issue as Schemas are NOK");
+            assert(false);
         } catch (Sen2VMException e) {
             // We expect an Issue as mandatory argument is missing
             LOGGER.warning(e.getMessage());
             LOGGER.info("We expect an Issue as Schemas are NOK");
             e.printStackTrace();
             assert(e.getMessage().contains("Validation schema has failed"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
+    @Test
+    public void testOnlyParamFile()
+    {
+        try
+        {
+
+            String[] args = {
+                "-p", "src/test/resources/params_base.json",
+            };
+
+            Sen2VM.main(args);
+            // We expect an Issue as mandatory argument is missing
+            assert(false);
+        } catch (Sen2VMException e) {
+            // We expect an Issue as mandatory argument is missing
+            LOGGER.warning(e.getMessage());
+            LOGGER.info("We expect an Issue as mandatory argument is missing");
+            e.printStackTrace();
+            assert(e.getMessage().contains("is present: the option -"));
         } catch (Exception e) {
             LOGGER.warning(e.getMessage());
             e.printStackTrace();
