@@ -47,7 +47,7 @@ public class Configuration extends InputFileManager
     private boolean gippVersionCheck = Sen2VMConstants.AUTO_GIPP_SELECTION;
     private boolean gridsOverwriting = Sen2VMConstants.GRIDS_OVERWRITING;
     private String dem;
-    private boolean dem_has_overlapping_pixels;
+    private boolean demHasOverlappingPixels;
     private String geoid;
     private String iers = "";
     private String operation;
@@ -88,18 +88,18 @@ public class Configuration extends InputFileManager
 
         this.dem = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_DEM_SHORT));
 
-        String has_overlapping_pixel = commandLine.getOptionValue(OptionManager.OPT_OVERLAPPING_DEM_LONG);
-        this.dem_has_overlapping_pixels = false;
-        switch (has_overlapping_pixel.toLowerCase()) {
+        String hasOverlappingPixel = commandLine.getOptionValue(OptionManager.OPT_OVERLAPPING_DEM_LONG);
+        this.demHasOverlappingPixels = false;
+        switch (hasOverlappingPixel.toLowerCase()) {
             case "true":
-                this.dem_has_overlapping_pixels = true;
+                this.demHasOverlappingPixels = true;
                 break;
             case "false":
-                this.dem_has_overlapping_pixels = false;
+                // Value is already initialized at false
                 break;
             default:
                 OptionManager.showHelp("Without", (Options)commandLine.getOptionObject(OptionManager.OPT_OVERLAPPING_DEM_LONG));
-                throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + has_overlapping_pixel);
+                throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel);
         }
         
         this.geoid = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_GEOID_SHORT));
@@ -219,9 +219,9 @@ public class Configuration extends InputFileManager
 
             this.l1bProduct = PathUtils.checkPath(jsonObject.getString("l1b_product"));
             this.gippFolder = PathUtils.checkPath(jsonObject.getString("gipp_folder"));
-            JSONObject dem = jsonObject.getJSONObject("dem");
-            this.dem = PathUtils.checkPath(dem.getString("dem_path"));
-            this.dem_has_overlapping_pixels = dem.getBoolean("has_overlapping_pixels");
+            JSONObject demJson = jsonObject.getJSONObject("dem");
+            this.dem = PathUtils.checkPath(demJson.getString("dem_path"));
+            this.demHasOverlappingPixels = demJson.getBoolean("has_overlapping_pixels");
             this.geoid = PathUtils.checkPath(jsonObject.getString("geoid"));
 
             this.operation = jsonObject.getString("operation");
@@ -371,7 +371,7 @@ public class Configuration extends InputFileManager
      */
     public Boolean getDemHasOverlappingPixels()
     {
-       return dem_has_overlapping_pixels;
+       return demHasOverlappingPixels;
     }
 
     /**

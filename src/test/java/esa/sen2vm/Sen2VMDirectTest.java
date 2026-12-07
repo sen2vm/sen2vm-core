@@ -89,8 +89,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectLoc()
     {
-        String[] detectors = new String[]{"01", "02","03","04","05","06","07","08","09","10","11","12"};
-        String[] bands = new String[]{"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
+        String[] detectors = new String[]{"01","02","03","04","05","06","07","08","09","10","11","12"};
+        String[] bands = new String[]{"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try

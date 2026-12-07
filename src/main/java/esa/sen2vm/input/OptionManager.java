@@ -323,7 +323,7 @@ public class OptionManager
             Option outputImageRes = new Option(OPT_OUTPUT_IMAGE_RES_SHORT, OPT_OUTPUT_IMAGE_RES_LONG, true, "(Mandatory for inverse loc) output folder");
             outputImageRes.setType(Double.class); // TODO  does not seem to work: read as array of String
             outputImageRes.setArgs(3);
-            outputImageRes.setRequired(true);
+            outputImageRes.setRequired(false);
 
             Option ignore_raw_shifts = new Option(OPT_DEACTIVATE_INS_RAW_SHIFT_SHORT, OPT_DEACTIVATE_INS_RAW_SHIFT_LONG, false,
                  "(Optional) Deactivate workaround for INS_RAW DATATAKE_TYPE due to https://esa-cams.atlassian.net/browse/GSANOM-22074\n"

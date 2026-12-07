@@ -608,8 +608,7 @@ public class DataStripManager
             double q3 = quaternionValues.get(2);
             double q0 = quaternionValues.get(3);
 
-            // Rotation rotation = new Rotation(q0, q1, q2, q3, true);
-            Rotation rotation = new Rotation(q0, q1, q2, q3, false); // no normalisation as in asgard-legacy
+            Rotation rotation = new Rotation(q0, q1, q2, q3, true); // normalize in case of, even if not useful
             TimeStampedAngularCoordinates pair = new TimeStampedAngularCoordinates(attitudeDate, rotation, Vector3D.ZERO, Vector3D.ZERO);
 
             LOGGER.log(Level.FINE, "Qlist-attitude date: {0}", new Object[]{attitudeDate});
