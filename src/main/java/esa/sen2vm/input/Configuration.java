@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.logging.Logger;
 
 import org.apache.commons.cli.CommandLine;
+import org.apache.commons.cli.Options;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -46,6 +47,7 @@ public class Configuration extends InputFileManager
     private boolean gippVersionCheck = Sen2VMConstants.AUTO_GIPP_SELECTION;
     private boolean gridsOverwriting = Sen2VMConstants.GRIDS_OVERWRITING;
     private String dem;
+    private boolean dem_has_overlapping_pixels;
     private String geoid;
     private String iers = "";
     private String operation;
@@ -85,6 +87,20 @@ public class Configuration extends InputFileManager
         this.gippFolder = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_GIPP_SHORT));
 
         this.dem = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_DEM_SHORT));
+
+        String has_overlapping_pixel = commandLine.getOptionValue(OptionManager.OPT_OVERLAPPING_DEM_LONG);
+        this.dem_has_overlapping_pixels = false;
+        switch (has_overlapping_pixel.toLowerCase()) {
+            case "true":
+                this.dem_has_overlapping_pixels = true;
+                break;
+            case "false":
+                this.dem_has_overlapping_pixels = false;
+                break;
+            default:
+                OptionManager.showHelp("Without", (Options)commandLine.getOptionObject(OptionManager.OPT_OVERLAPPING_DEM_LONG));
+                throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + has_overlapping_pixel);
+        }
         
         this.geoid = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_GEOID_SHORT));
         
@@ -203,7 +219,9 @@ public class Configuration extends InputFileManager
 
             this.l1bProduct = PathUtils.checkPath(jsonObject.getString("l1b_product"));
             this.gippFolder = PathUtils.checkPath(jsonObject.getString("gipp_folder"));
-            this.dem = PathUtils.checkPath(jsonObject.getString("dem"));
+            JSONObject dem = jsonObject.getJSONObject("dem");
+            this.dem = PathUtils.checkPath(dem.getString("dem_path"));
+            this.dem_has_overlapping_pixels = dem.getBoolean("has_overlapping_pixels");
             this.geoid = PathUtils.checkPath(jsonObject.getString("geoid"));
 
             this.operation = jsonObject.getString("operation");
@@ -345,6 +363,15 @@ public class Configuration extends InputFileManager
     public String getDem()
     {
        return dem;
+    }
+
+    /**
+     * Get the boolean saying if DEM has overlapping pixels
+     * @return boolean saying if DEM has overlapping pixels
+     */
+    public Boolean getDemHasOverlappingPixels()
+    {
+       return dem_has_overlapping_pixels;
     }
 
     /**

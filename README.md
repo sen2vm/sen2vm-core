@@ -96,6 +96,8 @@ Where:
 
 ## 3. Inputs
 
+Inputs description can be accessed at [Inputs](documentation/Input/input_description.md)
+
 Inputs required by Sen2VM are:
 
 * L1B Product (see [How to Download L1B Data from CDSE](documentation/Input/L1B_CDSE_Download.md) for download instructions),
@@ -108,7 +110,6 @@ Inputs required by Sen2VM are:
 > [!NOTE]
 > The orekit-data is required to process the grid. During the first run, the orekit-data is extracted from the JAR file (.jar) and placed in the same directory as the JAR. The orekit-data can be replaced by the user if needed. The official orekit-data is available https://github.com/sen2vm/sen2vm-core/tree/main/src/main/resources/orekit-data.
 
-Inputs description can be access at [Inputs](documentation/Input/input_description.md)
 
 ## 4. Outputs
 

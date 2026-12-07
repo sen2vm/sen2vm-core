@@ -212,7 +212,8 @@ public class Config
 
         JSONObject objJson = (JSONObject) obj;
         objJson.put("l1b_product", l1b_product);
-        objJson.put("dem", demPath);
+        JSONObject demJson = (JSONObject) objJson.get("dem");
+        demJson.put("dem_path", demPath);
 
         JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
         inverse.put("output_folder", l1b_product);

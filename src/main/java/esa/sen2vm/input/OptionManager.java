@@ -77,6 +77,12 @@ public class OptionManager
     public static final String OPT_DEM_SHORT = "dem";
 
     /**
+     * Option for the dem folder
+     */
+    public static final String OPT_OVERLAPPING_DEM_LONG = "dem_overlapping";
+    public static final String OPT_OVERLAPPING_DEM_SHORT = "do";
+
+    /**
      * Option for the geoid file
      */
     public static final String OPT_GEOID_LONG = "geoid_file";
@@ -260,6 +266,9 @@ public class OptionManager
             Option demOption = new Option(OPT_DEM_SHORT, OPT_DEM_LONG, true, "!!! MANDATORY !!!: Path to DEM folder");
             demOption.setRequired(true);
 
+            Option demOverlappingOption = new Option(OPT_OVERLAPPING_DEM_SHORT, OPT_OVERLAPPING_DEM_LONG, true, "!!! MANDATORY !!!: Has DEM overlapping pixels");
+            demOption.setRequired(true);
+
             Option geoidOption = new Option(OPT_GEOID_SHORT, OPT_GEOID_LONG, true, "!!! MANDATORY !!!: Path to GEOID file");
             geoidOption.setRequired(true);
            
@@ -338,6 +347,7 @@ public class OptionManager
             optionsNoFile.addOption(l1bOption);
             optionsNoFile.addOption(gippOption);
             optionsNoFile.addOption(demOption);
+            optionsNoFile.addOption(demOverlappingOption);
             optionsNoFile.addOption(geoidOption);
             optionsNoFile.addOption(steps);
            
@@ -372,7 +382,8 @@ public class OptionManager
                     // Test if all mandatory options are missing.
                     // As the config file is also missing, we must stop here !
                     if (!cmd.hasOption(OPT_OPERATION_SHORT) && !cmd.hasOption(OPT_L1B_SHORT) &&
-                           !cmd.hasOption(OPT_GIPP_SHORT) &&  !cmd.hasOption(OPT_DEM_SHORT) && 
+                           !cmd.hasOption(OPT_GIPP_SHORT) &&  
+                           !cmd.hasOption(OPT_DEM_SHORT) && !cmd.hasOption(OPT_OVERLAPPING_DEM_LONG) &&
                            !cmd.hasOption(OPT_GEOID_SHORT) && !cmd.hasOption(OPT_STEP_SHORT)) 
                     {
                         LOGGER.severe("At least one mandatory option is missing");
@@ -427,7 +438,7 @@ public class OptionManager
     * @param head specific message
     * @param options list of options
     */
-    private static void showHelp(String head, Options options)
+    public static void showHelp(String head, Options options)
     {
         HelpFormatter formatter = new HelpFormatter();
         formatter.printHelp(head + " files \n  java -jar sen2vm.jar",  "\n", options, "", true);

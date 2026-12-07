@@ -187,7 +187,6 @@ public class Sen2VM
         // ==========================
         // Init demManager
         // ---------------
-        Boolean isOverlappingTiles = true; // geoid is a single file (not tiles) so set overlap to True by default
 
         //Using SXGEO FileManager
         /*SrtmFileManager demFileManager = new SrtmFileManager(config.getDem());
@@ -199,11 +198,11 @@ public class Sen2VM
         //Using Sen2VM FileManager
         GenericDemFileManager demFileManager = new GenericDemFileManager(config.getDem());
 
-        GeoidManager geoidManager = new GeoidManager(config.getGeoid(), isOverlappingTiles);
+        GeoidManager geoidManager = new GeoidManager(config.getGeoid(), true); // geoid is a single file (not tiles) so set overlap to True by default
         DemManager demManager = new DemManager(
             demFileManager,
             geoidManager,
-            isOverlappingTiles);
+            config.getDemHasOverlappingPixels());
 
         // Build sensors list
         // ------------------
