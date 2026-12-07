@@ -955,7 +955,7 @@ public class DataStripManager
                                     found = true;
                                     int refLineInt = detector.getREFERENCE_LINE();
                                     
-                                    LOGGER.log(Level.INFO, "refLineInt (Band: {0}; Detector: {1}): {2}", new Object[]{bandId, detectorInfo.getName(), refLineInt});
+                                    LOGGER.log(Level.FINER, "refLineInt (Band: {0}; Detector: {1}): {2}", new Object[]{bandId, detectorInfo.getName(), refLineInt});
                                     if (refLineInt != 0 && refLineInt != 1)
                                     {
                                         referenceLineDouble = getNewPositionFromSize((double) refLineInt, Sen2VMConstants.RESOLUTION_10M_DOUBLE, bandInfo.getPixelHeight());
@@ -989,7 +989,7 @@ public class DataStripManager
                                     defaultReferenceDate = new AbsoluteDate(referenceDateXML.toString(), gps);
                                     // We shift the date of a half line period to be in the middle of the line
                                     defaultReferenceDate = defaultReferenceDate.shiftedBy(halfLinePeriod / 1000d);
-                                    LOGGER.log(Level.FINE, "Default referenace date: {0}", new Object[]{defaultReferenceDate});
+                                    LOGGER.log(Level.FINE, "Default referance date: {0}", new Object[]{defaultReferenceDate});
                                 }
                             }
                         }

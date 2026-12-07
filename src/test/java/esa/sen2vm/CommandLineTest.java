@@ -297,8 +297,80 @@ public class CommandLineTest {
         }
     }
 
+    @Test
+    public void testWrongOperation()
+    {
+        try
+        {
+
+            String[] args = {
+                "-op", "LocDirect",
+                "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+
+            Sen2VM.main(args);
+            // We expect an Issue as Operation is not allowed
+            assert(false);
+        } catch (Sen2VMException e) {
+            // We expect an Issue as mandatory argument is missing
+            LOGGER.warning(e.getMessage());
+            LOGGER.info("We expect an Issue as Operation is not allowed");
+            e.printStackTrace();
+            assert(e.getMessage().contains("is not allowed. Only direct or inverse are possible"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
+    @Test
+    public void testWrongDemOverlapping()
+    {
+        try
+        {
+
+            String[] args = {
+                "-op", "direct",
+                "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "Vrai",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+
+            Sen2VM.main(args);
+            // We expect an Issue as dem_overlapping is wrong
+            assert(false);
+        } catch (Sen2VMException e) {
+            // We expect an Issue as mandatory argument is missing
+            LOGGER.warning(e.getMessage());
+            LOGGER.info("We expect an Issue as dem_overlapping is wrong");
+            e.printStackTrace();
+            assert(e.getMessage().contains("Command line argument for dem_overlapping_pixels must be True of False"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
     // @Test
-    // public void testMissing()
+    // public void testFailingTemplate()
     // {
     //     try
     //     {
