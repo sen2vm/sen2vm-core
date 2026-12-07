@@ -79,7 +79,8 @@ public class Configuration extends InputFileManager
         if ( !this.operation.equals(Sen2VMConstants.DIRECT) && !this.operation.equals(Sen2VMConstants.INVERSE))
         {
             LOGGER.severe("Operation " + this.operation + " is not allowed. Only direct or inverse are possible.");
-            System.exit(1);
+            OptionManager.showHelp("Without", (Options)commandLine.getOptionObject(OptionManager.OPT_OPERATION_SHORT));
+            throw new Sen2VMException("Operation " + this.operation + " is not allowed. Only direct or inverse are possible.");
         }
 
         this.l1bProduct = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_L1B_SHORT));

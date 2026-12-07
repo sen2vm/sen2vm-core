@@ -46,8 +46,8 @@ public class CommandLineTest {
             // Value comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
             //              src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json
             String l1b_product = "src/test/resources/tests/input/TDS1/L1B_all/";
-            boolean auto_gipp_selection =  true;
-            boolean deactivate_available_refining =  false;
+            boolean autoGippDelection =  true;
+            boolean deactivateAvailableRefining =  false;
             String[] args = {
                 "-op", "direct",
                 "-l1b", outputDir,
@@ -61,11 +61,67 @@ public class CommandLineTest {
                 "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
-
             Sen2VM.main(args);
             // TODO, Verify Equallity with nominal run
             // LOGGER.warning("Threshold released at: " + THRESHOLD_DIR_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
             // Utils.verifyDirectLoc(config, refDir + "/" + nameTest, THRESHOLD_DIR_HIGH);
+            
+            // Test without list of detectors and list of bands
+            String[] args2 = {
+                "-op", "direct",
+                "-l1b", outputDir,
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-go",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+            };
+            Sen2VM.main(args2);
+            // TODO, Verify Equallity with nominal run
+            // LOGGER.warning("Threshold released at: " + THRESHOLD_DIR_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
+            // Utils.verifyDirectLoc(config, refDir + "/" + nameTest, THRESHOLD_DIR_HIGH);
+
+            // Test without list of bands
+            String[] args3 = {
+                "-op", "direct",
+                "-l1b", outputDir,
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-go",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+            };
+            Sen2VM.main(args3);
+            // TODO, Verify Equallity with nominal run
+            // LOGGER.warning("Threshold released at: " + THRESHOLD_DIR_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
+            // Utils.verifyDirectLoc(config, refDir + "/" + nameTest, THRESHOLD_DIR_HIGH);
+
+            // Test without list of detectors
+            String[] args4 = {
+                "-op", "direct",
+                "-l1b", outputDir,
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-go",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+            Sen2VM.main(args4);
+            // TODO, Verify Equallity with nominal run
+            // LOGGER.warning("Threshold released at: " + THRESHOLD_DIR_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
+            // Utils.verifyDirectLoc(config, refDir + "/" + nameTest, THRESHOLD_DIR_HIGH);
+
         } catch (Sen2VMException e) {
             LOGGER.warning(e.getMessage());
             e.printStackTrace();
@@ -77,8 +133,208 @@ public class CommandLineTest {
         }
     }
 
+    @Test
+    public void testGridOverwritting()
+    {
+        try
+        {
+            String nameTest = "testDirectLocCommandLine";
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+
+            // Run a first time
+            String[] args = {
+                "-op", "direct",
+                "-l1b", outputDir,
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01",
+                "-b", "B01",
+            };
+            Sen2VM.main(args);
+            
+            // Run a second time, overwritting files
+            String[] args2 = {
+                "-op", "direct",
+                "-l1b", outputDir,
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-go",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01",
+                "-b", "B01",
+            };
+            Sen2VM.main(args2);
+            // TODO, Verify Equallity with nominal run ?
+
+            // Run a third time without overwritting, it should fail
+            String[] args3 = {
+                "-op", "direct",
+                "-l1b", outputDir,
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01",
+                "-b", "B01",
+            };
+            Sen2VM.main(args3);
+            assert(false); //Test should fail
+        } catch (Sen2VMException e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(e.getMessage().contains("grid(s) already exist(s)"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
+
+    @Test
+    public void testWrongSchemas()
+    {
+        try
+        {
+            String[] args = {
+                "-c", "src/test/resources/params_base.json",
+                "-p", "src/test/resources/params_base.json",
+            };
+
+            LOGGER.info("We expect an Issue as Schemas are NOK");
+            Sen2VM.main(args);
+        } catch (Sen2VMException e) {
+            // We expect an Issue as mandatory argument is missing
+            LOGGER.warning(e.getMessage());
+            LOGGER.info("We expect an Issue as Schemas are NOK");
+            e.printStackTrace();
+            assert(e.getMessage().contains("Validation schema has failed"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
+    @Test
+    public void testMissingL1B()
+    {
+        try
+        {
+            String[] args = {
+                "-op", "direct",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+
+            Sen2VM.main(args);
+            // We expect an Issue as mandatory argument is missing
+            assert(false);
+        } catch (Sen2VMException e) {
+            // We expect an Issue as mandatory argument is missing
+            LOGGER.warning(e.getMessage());
+            LOGGER.info("We expect an Issue as mandatory argument is missing");
+            e.printStackTrace();
+            assert(e.getMessage().contains("Error in arguments provided"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
+    @Test
+    public void testMissingStep()
+    {
+        try
+        {
+
+            String[] args = {
+                "-op", "direct",
+                "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+
+            Sen2VM.main(args);
+            // We expect an Issue as mandatory argument is missing
+            assert(false);
+        } catch (Sen2VMException e) {
+            // We expect an Issue as mandatory argument is missing
+            LOGGER.warning(e.getMessage());
+            LOGGER.info("We expect an Issue as mandatory argument is missing");
+            e.printStackTrace();
+            assert(e.getMessage().contains("Error in arguments provided"));
+        } catch (Exception e) {
+            LOGGER.warning(e.getMessage());
+            e.printStackTrace();
+            assert(false);
+        }
+    }
+
+    // @Test
+    // public void testMissing()
+    // {
+    //     try
+    //     {
+
+    //         String[] args = {
+    //             "-op", "direct",
+    //             "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+    //             "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+    //             "-dem", "src/test/resources/DEM",
+    //             "-do", "tRue",
+    //             "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+    //             "-steps", "600", "300", "100",
+    //             "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+    //             "-alt", "true",
+    //             "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+    //             "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+    //         };
+
+    //         Sen2VM.main(args);
+    //         // We expect an Issue as mandatory argument is missing
+    //         assert(false);
+    //     } catch (Sen2VMException e) {
+    //         // We expect an Issue as mandatory argument is missing
+    //         LOGGER.warning(e.getMessage());
+    //         LOGGER.info("We expect an Issue as mandatory argument is missing");
+    //         e.printStackTrace();
+    //         assert(e.getMessage().contains("Error in arguments provided"));
+    //     } catch (Exception e) {
+    //         LOGGER.warning(e.getMessage());
+    //         e.printStackTrace();
+    //         assert(false);
+    //     }
+    // }
+
     // TODO, Test inverse
 
-    // TODO, failure and log of args
+    // TODO, failure and log of args for Inverse
 
 }

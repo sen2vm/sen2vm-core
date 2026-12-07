@@ -240,7 +240,9 @@ public class OptionManager
                                  " is present: the option -" +  OPT_CONFIG_SHORT + " or --" + 
                                  OPT_CONFIG_LONG + " is needed \n");
                     showHelp("With", optionsFiles);
-                    System.exit(1);
+                    throw new Sen2VMException("If option -" + OPT_PARAM_SHORT + " or --" + OPT_PARAM_LONG + 
+                                 " is present: the option -" +  OPT_CONFIG_SHORT + " or --" + 
+                                 OPT_CONFIG_LONG + " is needed \n");
                 }
             }
             catch (ParseException e)
@@ -404,7 +406,7 @@ public class OptionManager
                 }
                 // Complete the help for arguments without files
                 showHelp("Without", optionsNoFile);
-                System.exit(1);
+                throw new Sen2VMException("Error in arguments provided");
             }
 
             // In case of inverse location: must check the needed options
@@ -416,7 +418,7 @@ public class OptionManager
                 {
                     LOGGER.severe("Some mandatory options are missing for Inverse Location process");
                     showHelp("Without", optionsNoFile);
-                    System.exit(1);
+                    throw new Sen2VMException("Some mandatory options are missing for Inverse Location process");
                 } // test presence of all inverse loc options
             } // test if inverse loc
         } // test ! areFiles
