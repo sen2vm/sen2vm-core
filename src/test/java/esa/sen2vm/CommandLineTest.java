@@ -16,38 +16,30 @@
 
 package esa.sen2vm;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
-
-import java.util.logging.Logger;
 
 import esa.sen2vm.exception.Sen2VMException;
 
 public class CommandLineTest {
     
-    private static final Logger LOGGER = Logger.getLogger(Sen2VMDirectTest.class.getName());
-
-    // String configTmpDirectTDS1 = "src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json";
-    // String configTmpDirectTDS1ShiftRaw = "src/test/resources/tests/input/TDS1/configuration_TDS1_direct_shift_raw.json";
-    // String configTmpDirectTDS2 = "src/test/resources/tests/input/TDS2-INS-RAW/configuration_TDS2_direct.json";
-    // String configTmpDirectTDS2NoShift = "src/test/resources/tests/input/TDS2-INS-RAW/configuration_TDS2_direct_no_shift.json";
-    // String paramTmp = "src/test/resources/params_base.json";
-
     //Test copied from src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc
     @Test
     void testDirectLocCommandLine()
     {
-        try
-        {
+        assertDoesNotThrow(() -> {
             String nameTest = "testDirectLocCommandLine";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
 
 
-            // Value comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
+            // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
             //              src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json
-            String l1b_product = "src/test/resources/tests/input/TDS1/L1B_all/";
-            boolean autoGippDelection =  true;
+            //                   l1b_product = "src/test/resources/tests/input/TDS1/L1B_all/";
+            //                   autoGippDelection =  true;
             boolean deactivateAvailableRefining =  false;
             String op = "direct";
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
@@ -56,8 +48,6 @@ public class CommandLineTest {
             String geoid = "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx";
             String iers = "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt";
             String alt= "true";
-
-
 
             String[] args = {
                 "-op", op,
@@ -73,9 +63,7 @@ public class CommandLineTest {
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
             Sen2VM.main(args);
-            // TODO, Verify Equallity with nominal run
-            // LOGGER.warning("Threshold released at: " + THRESHOLD_DIR_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
-            // Utils.verifyDirectLoc(config, refDir + "/" + nameTest, THRESHOLD_DIR_HIGH);
+            // It could be good to add a test to verify equality with run with configuration files
         
             String nameTest2 = "testDirectLocCommandLineArg2";
             String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, "direct");
@@ -102,6 +90,7 @@ public class CommandLineTest {
 
             String nameTest3 = "testDirectLocCommandLine3";
             String outputDir3 = Config.createTestDir(Config.TDS.TDS1, nameTest3, "direct");
+
             // Test without list of bands
             String[] args3 = {
                 "-op", op,
@@ -126,6 +115,7 @@ public class CommandLineTest {
 
             String nameTest4 = "testDirectLocCommandLine";
             String outputDir4 = Config.createTestDir(Config.TDS.TDS1, nameTest4, "direct");
+
             // Test without list of detectors
             String[] args4 = {
                 "-op", op,
@@ -147,18 +137,13 @@ public class CommandLineTest {
                                     outputDir4,
                                     1e-15,
                                     true);
-
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
     }
 
     @Test
     void testGridOverwritting()
     {
-        try
+        Sen2VMException exception = assertThrows(Sen2VMException.class, () ->
         {
             String nameTest = "testDirectLocCommandLine";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
@@ -195,7 +180,7 @@ public class CommandLineTest {
                 "-b", "B01",
             };
             Sen2VM.main(args2);
-            // TODO, Verify Equallity with nominal run ?
+            // We could add verification of equallity with nominal run ?
 
             // Run a third time without overwritting, it should fail
             String[] args3 = {
@@ -212,23 +197,17 @@ public class CommandLineTest {
                 "-b", "B01",
             };
             Sen2VM.main(args3);
-            fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            assert(e.getMessage().contains("grid(s) already exist(s)"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+            // We could add verification of equallity with nominal run ?
+        });
+
+        assertTrue(exception.getMessage().contains("grid(s) already exist(s)"));
     }
 
 
     @Test
     void testWrongSchemas()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
                 "-c", "src/test/resources/params_base.json",
@@ -236,25 +215,15 @@ public class CommandLineTest {
             };
 
             Sen2VM.main(args);
-            // We expect an Issue as Schemas are NOK
-            fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as Schemas are NOK");
-            e.printStackTrace();
-            assert(e.getMessage().contains("Validation schema has failed"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+
+        assertTrue(e.getMessage().contains("Validation schema has failed"));
     }
 
     @Test
     void testOnlyParamFile()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
 
             String[] args = {
@@ -264,23 +233,14 @@ public class CommandLineTest {
             Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
             fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as mandatory argument is missing");
-            e.printStackTrace();
-            assert(e.getMessage().contains("is present: the option -"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+        assertTrue(e.getMessage().contains("is present: the option -"));
     }
 
     @Test
     void testMissingL1B()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
                 "-op", "direct",
@@ -298,23 +258,15 @@ public class CommandLineTest {
             Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
             fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as mandatory argument is missing");
-            e.printStackTrace();
-            assert(e.getMessage().contains("Error in arguments provided"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+
+        assertTrue(e.getMessage().contains("Error in arguments provided"));
     }
 
     @Test
     void testMissingStep()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
 
             String[] args = {
@@ -333,23 +285,14 @@ public class CommandLineTest {
             Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
             fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as mandatory argument is missing");
-            e.printStackTrace();
-            assert(e.getMessage().contains("Error in arguments provided"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+        assertTrue(e.getMessage().contains("Error in arguments provided"));
     }
 
     @Test
     void testWrongOperation()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
 
             String[] args = {
@@ -369,23 +312,14 @@ public class CommandLineTest {
             Sen2VM.main(args);
             // We expect an Issue as Operation is not allowed
             fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as Operation is not allowed");
-            e.printStackTrace();
-            assert(e.getMessage().contains("is not allowed. Only direct or inverse are possible"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+        assertTrue(e.getMessage().contains("is not allowed. Only direct or inverse are possible"));
     }
 
     @Test
     void testWrongDemOverlapping()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
 
             String[] args = {
@@ -405,23 +339,14 @@ public class CommandLineTest {
             Sen2VM.main(args);
             // We expect an Issue as dem_overlapping is wrong
             fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as dem_overlapping is wrong");
-            e.printStackTrace();
-            assert(e.getMessage().contains("Command line argument for dem_overlapping_pixels must be True of False"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+        assertTrue(e.getMessage().contains("Command line argument for dem_overlapping_pixels must be True of False"));
     }
 
     @Test
     void testWrongGEOID()
     {
-        try
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
                 "-op", "direct",
@@ -440,57 +365,85 @@ public class CommandLineTest {
             Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
             fail("Test should have failed and were not supposed to come here");
-        } catch (Sen2VMException e) {
-            // We expect an Issue as mandatory argument is missing
-            LOGGER.warning(e.getMessage());
-            LOGGER.info("We expect an Issue as GEOID is wrong");
-            e.printStackTrace();
-            assert(e.getMessage().contains("check the GEOID data contains"));
-        } catch (Exception e) {
-            LOGGER.warning(e.getMessage());
-            e.printStackTrace();
-            fail(e.getMessage());
-        }
+        });
+        assert(e.getMessage().contains("check the GEOID data contains"));
     }
 
-    // @Test
-    // void testFailingTemplate()
-    // {
-    //     try
-    //     {
+    @Test
+    void testMissingInverseSection()
+    {
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
+        {
 
-    //         String[] args = {
-    //             "-op", "direct",
-    //             "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
-    //             "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
-    //             "-dem", "src/test/resources/DEM",
-    //             "-do", "tRue",
-    //             "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
-    //             "-steps", "600", "300", "100",
-    //             "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
-    //             "-alt", "true",
-    //             "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
-    //             "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
-    //         };
+            String[] args = {
+                "-op", "inverse",
+                "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
 
-    //         Sen2VM.main(args);
-    //         // We expect an Issue as mandatory argument is missing
-    //         fail("Test should have failed and were not supposed to come here");
-    //     } catch (Sen2VMException e) {
-    //         // We expect an Issue as mandatory argument is missing
-    //         LOGGER.warning(e.getMessage());
-    //         LOGGER.info("We expect an Issue as mandatory argument is missing");
-    //         e.printStackTrace();
-    //         assert(e.getMessage().contains("Error in arguments provided"));
-    //     } catch (Exception e) {
-    //         LOGGER.warning(e.getMessage());
-    //         e.printStackTrace();
-    //         assert(false);
-    //     }
-    // }
+            Sen2VM.main(args);
+            // We expect an Issue as mandatory argument is missing
+            fail("Test should have failed and were not supposed to come here");
+        });
+        assertTrue(e.getMessage().contains("Some mandatory options are missing for Inverse Location process"));
+    }
 
-    // TODO, Test inverse
+    // Test copy/paste from src/test/java/esa/sen2vm/Sen2VMInverseTest.java#testInverseLoc
+    @Test
+    public void testCommandLineInverseLoc()
+    {
+        assertDoesNotThrow(() ->
+        {
+            String nameTest = "testCommandLineInverseLoc";
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
 
-    // TODO, failure and log of args for Inverse
 
+            // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
+            //              src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json
+            //                   l1b_product = "src/test/resources/tests/input/TDS1/L1B_all/";
+            //                   autoGippDelection =  false;
+            //                   deactivateAvailableRefining =  false;
+            String op = "inverse";
+            String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
+            String dem = "src/test/resources/DEM";
+            String demOverlap = "tRue";
+            String geoid = "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx";
+            String iers = "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt";
+            String alt= "true";
+
+            String[] args = {
+                "-op", op,
+                "-l1b", outputDir,
+                "-gipp", gipp,
+                "-dem", dem,
+                "-do", demOverlap,
+                "-geoid", geoid,
+                "-steps", "6000", "3000", "1000",
+                "-iers", iers,
+                "-alt", alt,
+                "-go",
+                "-ulx", "199980.0",
+                "-uly", "3700020.0",
+                "-lrx", "309780.0",
+                "-lry", "3590220.0",
+                "-ref", "EPSG:32628",
+                "-output_folder", "tmp",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+
+            Sen2VM.main(args);
+            // LOGGER.warning("Threshold released at: " + THRESHOLD_INV_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
+            // Utils.verifyInverseLoc(config, refDir + "/" + nameTest, THRESHOLD_INV_HIGH);
+
+        });
+    }
 }
