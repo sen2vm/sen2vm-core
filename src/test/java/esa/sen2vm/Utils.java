@@ -148,7 +148,7 @@ public class Utils {
         verifyDirectLoc(sm, outputRef, threshold, expected);
     }
 
-    public static void verifyDirectLoc(String l1bInput, String iers, boolean deactRefining, boolean ignoreRawShift, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
+    public static void verifyDirectLoc(String l1bInput, String iers, boolean deactRefining, boolean ignoreRawShift, String outputRef, double threshold, boolean expected) throws Sen2VMException
     {
         DataStripManager dataStripManager = new DataStripManager(
                                                 l1bInput,
