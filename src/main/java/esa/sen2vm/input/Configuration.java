@@ -78,9 +78,8 @@ public class Configuration extends InputFileManager
 
         if ( !this.operation.equals(Sen2VMConstants.DIRECT) && !this.operation.equals(Sen2VMConstants.INVERSE))
         {
-            LOGGER.severe("Operation " + this.operation + " is not allowed. Only direct or inverse are possible.");
-            OptionManager.showHelp("Without", (Options)commandLine.getOptionObject(OptionManager.OPT_OPERATION_SHORT));
-            throw new Sen2VMException("Operation " + this.operation + " is not allowed. Only direct or inverse are possible.");
+            LOGGER.severe("Operation " + this.operation + " is not allowed. Only direct or inverse are possible. Please see help for launch parameters.");
+            throw new Sen2VMException("Operation " + this.operation + " is not allowed. Only direct or inverse are possible. Please see help for launch parameters.");
         }
 
         this.l1bProduct = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_L1B_SHORT));
@@ -99,8 +98,8 @@ public class Configuration extends InputFileManager
                 // Value is already initialized at false
                 break;
             default:
-                OptionManager.showHelp("Without", (Options)commandLine.getOptionObject(OptionManager.OPT_OVERLAPPING_DEM_LONG));
-                throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel);
+                LOGGER.severe("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel + ". Please see help for launch parameters.");
+                throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel + ". Please see help for launch parameters.");
         }
         
         this.geoid = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_GEOID_SHORT));
