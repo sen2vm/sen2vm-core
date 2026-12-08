@@ -159,7 +159,7 @@ public class Utils {
         verifyDirectLoc(sm, outputRef, threshold, expected);
     }    
 
-    public static void verifyDirectLoc(SafeManager sm, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
+    public static void verifyDirectLoc(SafeManager sm, String outputRef, double threshold, boolean expected)
     {
         ArrayList<Granule> granules = sm.getGranules();
 

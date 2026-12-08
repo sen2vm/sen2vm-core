@@ -19,7 +19,6 @@ package esa.sen2vm;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 
@@ -40,8 +39,8 @@ public class CommandLineTest {
 
             // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
             //              src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json
-            //                   l1b_product = "src/test/resources/tests/input/TDS1/L1B_all/";
-            //                   autoGippDelection =  true;
+            //                   l1b_product cis "src/test/resources/tests/input/TDS1/L1B_all/"
+            //                   autoGippDelection is  true
             boolean deactivateAvailableRefining =  false;
             String op = "direct";
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
@@ -145,11 +144,10 @@ public class CommandLineTest {
     @Test
     void testGridOverwritting()
     {
-        Sen2VMException exception = assertThrows(Sen2VMException.class, () ->
-        {
-            String nameTest = "testDirectLocCommandLine";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+        String nameTest = "testDirectLocCommandLine";
+        String outputDir = assertDoesNotThrow(() -> Config.createTestDir(Config.TDS.TDS1, nameTest, "direct"));
 
+        assertDoesNotThrow(() -> {
             // Run a first time
             String[] args = {
                 "-op", "direct",
@@ -183,7 +181,10 @@ public class CommandLineTest {
             };
             Sen2VM.main(args2);
             // We could add verification of equallity with nominal run ?
+        });
 
+        Sen2VMException exception = assertThrows(Sen2VMException.class, () ->
+        {
             // Run a third time without overwritting, it should fail
             String[] args3 = {
                 "-op", "direct",
@@ -199,9 +200,7 @@ public class CommandLineTest {
                 "-b", "B01",
             };
             Sen2VM.main(args3);
-            // We could add verification of equallity with nominal run ?
         });
-
         assertTrue(exception.getMessage().contains("grid(s) already exist(s)"));
     }
 
@@ -232,9 +231,8 @@ public class CommandLineTest {
                 "-p", "src/test/resources/params_base.json",
             };
 
-            Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
         assertTrue(e.getMessage().contains("is present: the option -"));
     }
@@ -256,10 +254,8 @@ public class CommandLineTest {
                 "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
-
-            Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
 
         assertTrue(e.getMessage().contains("Error in arguments provided"));
@@ -283,10 +279,8 @@ public class CommandLineTest {
                 "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
-
-            Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
         assertTrue(e.getMessage().contains("Error in arguments provided"));
     }
@@ -310,10 +304,9 @@ public class CommandLineTest {
                 "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
-
-            Sen2VM.main(args);
+            
             // We expect an Issue as Operation is not allowed
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
         assertTrue(e.getMessage().contains("is not allowed. Only direct or inverse are possible"));
     }
@@ -338,9 +331,8 @@ public class CommandLineTest {
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
 
-            Sen2VM.main(args);
             // We expect an Issue as dem_overlapping is wrong
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
         assertTrue(e.getMessage().contains("Command line argument for dem_overlapping_pixels must be True of False"));
     }
@@ -363,12 +355,10 @@ public class CommandLineTest {
                 "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
-
-            Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
-        assert(e.getMessage().contains("check the GEOID data contains"));
+        assertTrue(e.getMessage().contains("check the GEOID data contains"));
     }
 
     @Test
@@ -391,16 +381,15 @@ public class CommandLineTest {
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
 
-            Sen2VM.main(args);
             // We expect an Issue as mandatory argument is missing
-            fail("Test should have failed and were not supposed to come here");
+            Sen2VM.main(args);
         });
         assertTrue(e.getMessage().contains("Some mandatory options are missing for Inverse Location process"));
     }
 
     // Test copy/paste from src/test/java/esa/sen2vm/Sen2VMInverseTest.java#testInverseLoc
     @Test
-    public void testCommandLineInverseLoc()
+    void testCommandLineInverseLoc()
     {
         assertDoesNotThrow(() ->
         {
@@ -415,9 +404,9 @@ public class CommandLineTest {
 
             // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
             //              src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json
-            //                   l1b_product = "src/test/resources/tests/input/TDS1/L1B_all/";
-            //                   autoGippDelection =  false;
-            //                   deactivateAvailableRefining =  false;
+            //                   l1b_product is "src/test/resources/tests/input/TDS1/L1B_all/"
+            //                   autoGippDelection is false
+            //                   deactivateAvailableRefining is false
             String op = "inverse";
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
             String dem = "src/test/resources/DEM";
