@@ -145,7 +145,22 @@ public class Utils {
                                                 !configFile.getDeactivateRefining(),
                                                 configFile.getIgnoreInsRawShifts());
         SafeManager sm = new SafeManager(configFile.getL1bProduct(), dataStripManager);
+        verifyDirectLoc(sm, outputRef, threshold, expected);
+    }
 
+    public static void verifyDirectLoc(String l1bInput, String iers, boolean deactRefining, boolean ignoreRawShift, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
+    {
+        DataStripManager dataStripManager = new DataStripManager(
+                                                l1bInput,
+                                                iers,
+                                                deactRefining,
+                                                ignoreRawShift);
+        SafeManager sm = new SafeManager(l1bInput, dataStripManager);
+        verifyDirectLoc(sm, outputRef, threshold, expected);
+    }    
+
+    public static void verifyDirectLoc(SafeManager sm, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
+    {
         ArrayList<Granule> granules = sm.getGranules();
 
         for(int g = 0; g < granules.size(); g++) {

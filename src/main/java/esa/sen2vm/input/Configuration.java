@@ -20,10 +20,10 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.apache.commons.cli.CommandLine;
-import org.apache.commons.cli.Options;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -78,7 +78,7 @@ public class Configuration extends InputFileManager
 
         if ( !this.operation.equals(Sen2VMConstants.DIRECT) && !this.operation.equals(Sen2VMConstants.INVERSE))
         {
-            LOGGER.severe("Operation " + this.operation + " is not allowed. Only direct or inverse are possible. Please see help for launch parameters.");
+            LOGGER.log(Level.SEVERE,"Operation {0} is not allowed. Only direct or inverse are possible. Please see help for launch parameters.", new Object[]{this.operation});
             throw new Sen2VMException("Operation " + this.operation + " is not allowed. Only direct or inverse are possible. Please see help for launch parameters.");
         }
 
@@ -98,7 +98,7 @@ public class Configuration extends InputFileManager
                 // Value is already initialized at false
                 break;
             default:
-                LOGGER.severe("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel + ". Please see help for launch parameters.");
+                LOGGER.log(Level.SEVERE, "Command line argument for dem_overlapping_pixels must be True of False and not: {0}. Please see help for launch parameters.", new Object[]{hasOverlappingPixel});
                 throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel + ". Please see help for launch parameters.");
         }
         
