@@ -68,17 +68,17 @@ jobs:
           set -euo pipefail
           mkdir -p notebook-results
           mapfile -d '' notebooks < <(find sen2vm-notebook/src -type f -name '*_CI_*.ipynb' ! -path '*/.ipynb_checkpoints/*' -print0 | sort -z)
-          if [ "${#notebooks[@]}" -eq 0]; then
+          if [ "${#notebooks[@]}" -eq 0 ]; then
             echo 'ERROR: No notebook found under sen2vm-notebook/src'
             exit 1
           fi
-          for notebook in "$notebooks[@]}"; do
+          for notebook in {"$notebooks[@]}"; do
             echo "Executing $notebook"
             relative="${notebook#sen2vm-notebook/src/}"
             result="notebook-results/${relative%.ipynb}.executed.ipynb"
             mkdir -p "$(dirname "$result")"
-            jupyter nbconvert --to noteboo --execute "$notebook" \
+            jupyter nbconvert --to notebook --execute "$notebook" \
               --output "$(basename "$result")" \
-              -- output-dir "$(dirname "$result")" \
+              --output-dir "$(dirname "$result")" \
               --ExecutePreprocessor.timeout=1800
           done
