@@ -442,7 +442,7 @@ public class CommandLineTest {
                 "-lrx", "309780.0",
                 "-lry", "3590220.0",
                 "-ref", "EPSG:32628",
-                "-output_folder", "tmp",
+                "-output_folder", outputInverseDir.getAbsolutePath(),
                 "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
                 "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
             };
