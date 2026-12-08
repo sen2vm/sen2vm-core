@@ -47,13 +47,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     timeout-minutes: 90
-
-    container:
-      image: ghcr.io/sen2vm-build-env:1.1.0
-    env:
-      JAVA_HOME: /usr/lib/jvm/java-1.8-openjdk
-      PATH: /usr/lib/jvm/java-1.8-openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-      
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
