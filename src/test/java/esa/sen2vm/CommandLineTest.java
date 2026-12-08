@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.File;
+
 import org.junit.jupiter.api.Test;
 
 import esa.sen2vm.exception.Sen2VMException;
@@ -405,6 +407,11 @@ public class CommandLineTest {
             String nameTest = "testCommandLineInverseLoc";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
 
+            File outputInverseDir = new File(new File(outputDir).getParentFile().toString() + "testCommandLineInverseLoc_InverseGrids");
+            if(!outputInverseDir.exists())
+            {
+                outputInverseDir.mkdir();
+            }
 
             // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
             //              src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json
