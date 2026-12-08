@@ -41,3 +41,44 @@ jobs:
         env:
           MAVEN_USERNAME: ${{ secrets.actor }}
           MAVEN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+  
+  test-notebooks:
+    name: Execute Jupyter notebooks
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install notebook execution tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install nbconvert ipykernel
+          if [ -f sen2vm-notebook/requirements.txt ]; then
+            python -m pip install -r sen2vm-notebook/requirements.txt
+          elif [ -f sen2vm-notebook/src/requirements.txt ]; then
+            python -m pip install -r sen2vm-notebook/src/requirements.txt
+          fi
+      - name: Execute all notebooks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p notebook-results
+          mapfile -d '' notebooks < <(find sen2vm-notebook/src -type f -name '*_CI_*.ipynb' ! -path '*/.ipynb_checkpoints/*' -print0 | sort -z)
+          if [ "${#notebooks[@]}" -eq 0]; then
+            echo 'ERROR: No notebook found under sen2vm-notebook/src'
+            exit 1
+          fi
+          for notebook in "$notebooks[@]}"; do
+            echo "Executing $notebook"
+            relative="${notebook#sen2vm-notebook/src/}"
+            result="notebook-results/${relative%.ipynb}.executed.ipynb"
+            mkdir -p "$(dirname "$result")"
+            jupyter nbconvert --to noteboo --execute "$notebook" \
+              --output "$(basename "$result")" \
+              -- output-dir "$(dirname "$result")" \
+              --ExecutePreprocessor.timeout=1800
+          done
