@@ -69,7 +69,7 @@ jobs:
           mkdir -p notebook-results
           mapfile -d '' notebooks < <(find sen2vm-notebook/src -type f -name '*_CI_*.ipynb' ! -path '*/.ipynb_checkpoints/*' -print0 | sort -z)
           if [ "${#notebooks[@]}" -eq 0 ]; then
-            echo 'ERROR: No notebook found under sen2vm-notebook/src'
+            echo 'ERROR: No notebook found under sen2vm-notebook/src' >&2
             exit 1
           fi
           for notebook in "${notebooks[@]}"; do
