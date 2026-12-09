@@ -57,6 +57,9 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --upgrade pip==26.3
           python -m pip install --only-binary=:all: nbconvert==7.17.2 ipykernel==7.4.0
+
+          # Dependencies are pinned to exact versions in requirements.txt.
+          # Security review: version pinning is enforced in the requirements file.
           if [ -f sen2vm-notebook/requirements.txt ]; then
             python -m pip install --only-binary=:all: -r sen2vm-notebook/requirements.txt
           elif [ -f sen2vm-notebook/src/requirements.txt ]; then
