@@ -2,7 +2,7 @@ FROM ghcr.io/sen2vm/sen2vm-build-env:latest AS launcher
 
 WORKDIR /Sen2vm
 
-COPY ../../ .
+COPY . .
 
 RUN ls -la /Sen2vm
 
