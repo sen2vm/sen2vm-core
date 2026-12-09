@@ -61,9 +61,9 @@ jobs:
           # Dependencies are pinned to exact versions in requirements.txt.
           # Security review: version pinning is enforced in the requirements file.
           if [ -f sen2vm-notebook/requirements.txt ]; then
-            python -m pip install --only-binary=:all: -r sen2vm-notebook/requirements.txt
+            python -m pip install --require-hashes -r sen2vm-notebook/requirements.out
           elif [ -f sen2vm-notebook/src/requirements.txt ]; then
-            python -m pip install --only-binary=:all: -r sen2vm-notebook/src/requirements.txt
+            python -m pip install --require-hashes -r sen2vm-notebook/src/requirements.out
           fi
       - name: Execute all notebooks
         shell: bash
