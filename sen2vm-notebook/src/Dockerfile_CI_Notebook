@@ -8,4 +8,4 @@ RUN ls -la /Sen2vm
 
 RUN mvn clean install -DskipTests
 
-ENTRYPOINT ["java", "-jar","target/sen2vm-core*.jar"]
+ENTRYPOINT ["java", "-jar","target/sen2vm-core-2.0.0.jar"]
