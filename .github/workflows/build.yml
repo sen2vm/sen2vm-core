@@ -55,7 +55,7 @@ jobs:
           python-version: '3.12'
       - name: Install notebook execution tools
         run: |
-          python -m pip install --only-binary=:all: --upgrade pip
+          python -m pip install --only-binary=:all: --upgrade pip==26.3
           python -m pip install --only-binary=:all: nbconvert==7.17.2 ipykernel==7.4.0
           if [ -f sen2vm-notebook/requirements.txt ]; then
             python -m pip install --only-binary=:all: -r sen2vm-notebook/requirements.txt
