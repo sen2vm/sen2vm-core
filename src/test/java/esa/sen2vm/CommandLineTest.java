@@ -437,8 +437,15 @@ public class CommandLineTest {
             };
 
             Sen2VM.main(args);
-            // LOGGER.warning("Threshold released at: " + THRESHOLD_INV_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
-            // Utils.verifyInverseLoc(config, refDir + "/" + nameTest, THRESHOLD_INV_HIGH);
+            // It could be good to compare to original run instead of reference
+            Utils.verifyInverseLoc("src/test/resources/tests/output/testCommandLineInverseLoc/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
+                                    iers,
+                                    false,
+                                    false,
+                                    outputInverseDir.getAbsolutePath(),
+                                    "src/test/resources/tests/ref" + "/" + "testInverseLoc",
+                                    9.7e-1,
+                                true);
 
         });
     }

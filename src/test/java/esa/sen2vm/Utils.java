@@ -196,13 +196,26 @@ public class Utils {
     public static void verifyInverseLoc(String configFilepath, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
     {
         Configuration configFile = new Configuration(configFilepath);
+        verifyInverseLoc(configFile.getDatastripFilePath(),
+                         configFile.getIers(),
+                         configFile.getDeactivateRefining(),
+                         configFile.getIgnoreInsRawShifts(),
+                         configFile.getInverseLocOutputFolder(),
+                         outputRef,
+                         threshold,
+                         expected);
+    }
+
+    public static void verifyInverseLoc(String datastripFilePath, String iers, boolean deactivateRefining, boolean IgnoreRawShift,
+        String inverseLocGridFolder, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
+    {
         DataStripManager dataStripManager = new DataStripManager(
-                                                configFile.getDatastripFilePath(),
-                                                configFile.getIers(),
-                                                !configFile.getDeactivateRefining(),
-                                                configFile.getIgnoreInsRawShifts());
-        SafeManager sm = new SafeManager(configFile.getL1bProduct(), dataStripManager);
-        File[][] outputGrids = sm.getInverseGrids(configFile.getInverseLocOutputFolder());
+                                                datastripFilePath,
+                                                iers,
+                                                !deactivateRefining,
+                                                IgnoreRawShift);
+        SafeManager sm = new SafeManager(Paths.get(datastripFilePath).getParent().getParent().toString(), dataStripManager);
+        File[][] outputGrids = sm.getInverseGrids(inverseLocGridFolder);
         File[][] refGrids = sm.getInverseGrids(outputRef);
 
         for(int d = 0; d < Sen2VMConstants.NB_DETS; d++)
