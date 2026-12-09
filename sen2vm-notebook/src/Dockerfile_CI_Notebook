@@ -4,7 +4,7 @@ WORKDIR /Sen2vm
 
 COPY . .
 
-RUN ls -la /Sen2vm
+RUN ls -la /Sen2vm/target/
 
 RUN mvn clean install -DskipTests
 
