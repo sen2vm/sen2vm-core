@@ -8,4 +8,4 @@ RUN mvn clean install -DskipTests
 
 WORKDIR /Sen2vm/sen2vm-notebook/src/
 
-ENTRYPOINT ["java", "-jar","target/sen2vm-core-2.0.0.jar"]
+ENTRYPOINT ["java", "-jar","../../target/sen2vm-core-2.0.0.jar"]
