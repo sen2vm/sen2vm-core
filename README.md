@@ -154,6 +154,9 @@ Tests are more detailed in:
 It is to be noted that orthorectification using Sen2VM gave equivalent results than orthorectification of operational L1C products. In image below, no visual shift can be seen (precise mesured in report above; slight differences between L1B radiance and L1C reflectance can be observed:
 ![L1B Ortho versus L1C Operationnal Ortho](assets/images/README_Ortho_GIF.gif)
 
+For 2.0.0 version an orthorectification test was performed and showed that no regression was introduced incomparison to 1.3.0: [2.0.0_Orthovalidation_Over_Madeira.pdf](/documentation/Validation/2.0.0_Orthovalidation_Over_Madeira.pdf)
+However, some small differences are observed (not linked to 2.0.0 version) versus official tiles, which are under investigation.
+
 # 
 
 [README](README.md) (current file)

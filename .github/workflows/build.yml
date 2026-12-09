@@ -60,6 +60,7 @@ jobs:
 
           # Dependencies are pinned to exact versions in requirements.txt.
           # Security review: version pinning is enforced in the requirements file.
+          # To generate the requirements.out, please use the following commande: pip-compile --generate-hashes --output-file=requirements.out requirements.txt
           if [ -f sen2vm-notebook/requirements.out ]; then
             python -m pip install --only-binary=:all: --require-hashes -r sen2vm-notebook/requirements.out
           elif [ -f sen2vm-notebook/src/requirements.out ]; then

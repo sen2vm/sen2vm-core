@@ -4,6 +4,14 @@
 
 ### Main feature
 
+ * Possibility to have DEM with no overlapping pixel.
+ * Reactivate CI checks and update CI accordingly (tests/vulnerabilities)
+ * Improve user experience
+ * Clarify reference generation
+
+> [!IMPORTANT]
+> /!\ Configuration has changed and "dem" is now split into two subfields: dem_path & has_overlapping_pixels /!\
+
 ### Updates
 
 * Fix:
