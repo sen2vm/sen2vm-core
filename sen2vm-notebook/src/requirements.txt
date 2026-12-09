@@ -34,7 +34,7 @@ python-dateutil==2.9.0.post0
 pyzmq==27.1.0
 rasterio==1.4.3
 requests==2.33
-scipy
+scipy==1.18.1
 six==1.17.0
 stack-data==0.6.3
 tornado==6.6
