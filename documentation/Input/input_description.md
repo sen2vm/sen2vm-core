@@ -120,6 +120,7 @@ Those parameters can be sent to Sen2VM:
 
 > [!NOTE]
 > The [orthorectification notebook](../../sen2vm-notebook/README_Notebooks.md) does not work with products in PDI format. For more information, see the Sentinel-2 Product specification document: [S2-PDGS-CS-DI-PSD-V15.0](https://sentinels.copernicus.eu/documents/d/sentinel/s2-pdgs-cs-di-psd-v15-0).
+> Please also note that that if you don't have the SAFMTD (from SAFE format) and that you then have a PDI, you can construct a sufficient FAKE SAFMTD with [pdi2safe.py](../assets/scripts/pdi2safe.py) conversion script from the DATASTRIP metadata
 
 #### 2.1.1 L1B Product input tree structure
 

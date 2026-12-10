@@ -10,7 +10,6 @@ jobs:
   test-notebooks:
     name: Execute Jupyter notebooks
     runs-on: ubuntu-latest
-    needs: build
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4

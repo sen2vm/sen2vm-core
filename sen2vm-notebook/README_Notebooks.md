@@ -64,7 +64,7 @@ Several inputs are needed:
  <L1B_product>/
     ├── DATASTRIP  # Required
     ├── GRANULE   # Required
-    ├── S2*OPER_MTD_SAFL1B_PDMC*.xml #Required
+    ├── S2*OPER_MTD_SAFL1B_PDMC*.xml # Required, please note that if you don't have it, you can construct one with [pdi2safe.py](../assets/scripts/pdi2safe.py) conversion script from the DATASTRIP metadata
     └──  ...
 ```
 * Digital Elevation Model (DEM)

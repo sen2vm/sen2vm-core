@@ -55,6 +55,7 @@
   * Handle DEM with no overlapping pixels: #50
   * Allow changing cache size of DEM Tiles in RUGGED: #93
   * Move grids overwriting in paramers section as it is not configuration: #94
+  * Provide a PDI to SAFE conversion script: #100
 
 * Doc:
 
