@@ -4,19 +4,35 @@
 
 ### Main feature
 
+ * Possibility to have DEM with no overlapping pixel.
+ * Reactivate CI checks and update CI accordingly (tests/vulnerabilities)
+ * Improve user experience
+ * Clarify reference generation
+
+> [!IMPORTANT]
+> /!\ Configuration has changed and "dem" is now split into two subfields: dem_path & has_overlapping_pixels /!\
+
 ### Updates
 
 * Fix:
 
-  * 
+  * Check existing granules in output before long DEM check: #80
+  * Fix CI (#82):
+    * Activate back mvn tests in CI
+    * Put back SonarCloud analysis
+    * Reduce SonarCloud warnings
+    * Put on dependency check
+    * Update dependencies for Notebooks venv
+  * Add missing tests (#42, but other tests added for command line tests also)
 
 * Feature:
 
-  * 
+  * Upgrade dependencis (SXGEO 0.3.1 with now official rugged usage; it required a Orekit 13 migration instead of 11): #30
 
 * Doc:
 
-  * 
+  * Correct link to Orekit-folder: #85
+  * Update link to TILPAR in CDSE DEM Download: #91
 
 ## 1.3.0 (2026-07-17)
 

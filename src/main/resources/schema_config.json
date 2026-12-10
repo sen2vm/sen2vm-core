@@ -14,8 +14,17 @@
              "description": "(optional) Check of GIPP version"
         },
         "dem": {
-            "type": "string",
-            "description": "Path to DEM folder"
+            "type": "object",
+            "properties": {
+              "dem_path": {
+                "type": "string",
+                "description": "Path to DEM folder"
+              },
+              "has_overlapping_pixels": {
+                "type": "boolean",
+                "description": "Does your DEM have overlapping pixels between adhacent tiles. You can open two adjacent DEM tiles in qgis for example to see it visually"
+              }
+            }
         },
         "geoid": {
             "type": "string",
@@ -37,6 +46,10 @@
         "export_alt": {
               "type": "boolean",
               "description": "(optional) Export altitude in direct location grid"
+          },
+        "grids_overwriting": {
+              "type": "boolean",
+              "description": "(optional) Force overwritting of output grids even if already existing. Default = false. **Be careful when doing this ot lunch with same configuration**"
           },
         "steps": {
             "type": "object",

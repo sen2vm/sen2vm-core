@@ -55,8 +55,7 @@ public class InputFileManager
         }
         catch (Exception e)
         {
-            // TODO give an explicit message for operation for instance (only direct or inverse possible)
-            throw new Sen2VMException("Validation schema has failed for: " + filepath, e);
+            throw new Sen2VMException("Validation schema has failed for: " + filepath + ": " + e.getMessage(), e);
         }
         return correct_schema;
     }

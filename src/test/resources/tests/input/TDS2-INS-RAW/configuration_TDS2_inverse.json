@@ -2,7 +2,10 @@
   "l1b_product": "src/test/resources/tests/input/TDS2-INS-RAW/S2A_OPER_PRD_MSIL1B_PDMC_20251216T084518_R097_V20251215T153343_20251215T153354.SAFE/",
   "gipp_folder": "src/test/resources/tests/input/TDS2-INS-RAW/inputs/GIPP/",
   "auto_gipp_selection": true,
-  "dem": "src/test/resources/DEM",
+  "dem": {
+    "dem_path": "src/test/resources/DEM",
+    "has_overlapping_pixels": true
+  },
   "geoid": "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
   "iers": "src/test/resources/tests/input/TDS2-INS-RAW/inputs/IERS/bulletina-xxxviii-050.txt",
   "operation": "inverse",

@@ -1,0 +1,11 @@
+FROM ghcr.io/sen2vm/sen2vm-build-env:latest AS launcher
+
+WORKDIR /Sen2vm
+
+COPY . .
+
+RUN mvn clean install -DskipTests
+
+WORKDIR /Sen2vm/sen2vm-notebook/src/
+
+ENTRYPOINT ["java", "-jar","../../target/sen2vm-core-2.0.0.jar"]

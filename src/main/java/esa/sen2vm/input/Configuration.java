@@ -20,6 +20,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.apache.commons.cli.CommandLine;
@@ -46,6 +47,7 @@ public class Configuration extends InputFileManager
     private boolean gippVersionCheck = Sen2VMConstants.AUTO_GIPP_SELECTION;
     private boolean gridsOverwriting = Sen2VMConstants.GRIDS_OVERWRITING;
     private String dem;
+    private boolean demHasOverlappingPixels;
     private String geoid;
     private String iers = "";
     private String operation;
@@ -76,8 +78,8 @@ public class Configuration extends InputFileManager
 
         if ( !this.operation.equals(Sen2VMConstants.DIRECT) && !this.operation.equals(Sen2VMConstants.INVERSE))
         {
-            LOGGER.severe("Operation " + this.operation + " is not allowed. Only direct or inverse are possible.");
-            System.exit(1);
+            LOGGER.log(Level.SEVERE,"Operation {0} is not allowed. Only direct or inverse are possible. Please see help for launch parameters.", new Object[]{this.operation});
+            throw new Sen2VMException("Operation " + this.operation + " is not allowed. Only direct or inverse are possible. Please see help for launch parameters.");
         }
 
         this.l1bProduct = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_L1B_SHORT));
@@ -85,6 +87,20 @@ public class Configuration extends InputFileManager
         this.gippFolder = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_GIPP_SHORT));
 
         this.dem = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_DEM_SHORT));
+
+        String hasOverlappingPixel = commandLine.getOptionValue(OptionManager.OPT_OVERLAPPING_DEM_LONG);
+        this.demHasOverlappingPixels = false;
+        switch (hasOverlappingPixel.toLowerCase()) {
+            case "true":
+                this.demHasOverlappingPixels = true;
+                break;
+            case "false":
+                // Value is already initialized at false
+                break;
+            default:
+                LOGGER.log(Level.SEVERE, "Command line argument for dem_overlapping_pixels must be True of False and not: {0}. Please see help for launch parameters.", new Object[]{hasOverlappingPixel});
+                throw new Sen2VMException("Command line argument for dem_overlapping_pixels must be True of False and not: " + hasOverlappingPixel + ". Please see help for launch parameters.");
+        }
         
         this.geoid = PathUtils.checkPath(commandLine.getOptionValue(OptionManager.OPT_GEOID_SHORT));
         
@@ -203,7 +219,9 @@ public class Configuration extends InputFileManager
 
             this.l1bProduct = PathUtils.checkPath(jsonObject.getString("l1b_product"));
             this.gippFolder = PathUtils.checkPath(jsonObject.getString("gipp_folder"));
-            this.dem = PathUtils.checkPath(jsonObject.getString("dem"));
+            JSONObject demJson = jsonObject.getJSONObject("dem");
+            this.dem = PathUtils.checkPath(demJson.getString("dem_path"));
+            this.demHasOverlappingPixels = demJson.getBoolean("has_overlapping_pixels");
             this.geoid = PathUtils.checkPath(jsonObject.getString("geoid"));
 
             this.operation = jsonObject.getString("operation");
@@ -277,7 +295,7 @@ public class Configuration extends InputFileManager
         }
         catch (JSONException | IOException e)
         {
-            throw new Sen2VMException("Problem while reading JSON configuration file" + jsonFilePath + " : ", e);
+            throw new Sen2VMException("Problem while reading JSON configuration file" + jsonFilePath + ": ", e);
         }
     }
 
@@ -345,6 +363,15 @@ public class Configuration extends InputFileManager
     public String getDem()
     {
        return dem;
+    }
+
+    /**
+     * Get the boolean saying if DEM has overlapping pixels
+     * @return boolean saying if DEM has overlapping pixels
+     */
+    public Boolean getDemHasOverlappingPixels()
+    {
+       return demHasOverlappingPixels;
     }
 
     /**

@@ -77,6 +77,12 @@ public class OptionManager
     public static final String OPT_DEM_SHORT = "dem";
 
     /**
+     * Option for the dem folder
+     */
+    public static final String OPT_OVERLAPPING_DEM_LONG = "dem_overlapping";
+    public static final String OPT_OVERLAPPING_DEM_SHORT = "do";
+
+    /**
      * Option for the geoid file
      */
     public static final String OPT_GEOID_LONG = "geoid_file";
@@ -234,7 +240,9 @@ public class OptionManager
                                  " is present: the option -" +  OPT_CONFIG_SHORT + " or --" + 
                                  OPT_CONFIG_LONG + " is needed \n");
                     showHelp("With", optionsFiles);
-                    System.exit(1);
+                    throw new Sen2VMException("If option -" + OPT_PARAM_SHORT + " or --" + OPT_PARAM_LONG + 
+                                 " is present: the option -" +  OPT_CONFIG_SHORT + " or --" + 
+                                 OPT_CONFIG_LONG + " is needed \n");
                 }
             }
             catch (ParseException e)
@@ -258,6 +266,9 @@ public class OptionManager
             gippOption.setRequired(true);
 
             Option demOption = new Option(OPT_DEM_SHORT, OPT_DEM_LONG, true, "!!! MANDATORY !!!: Path to DEM folder");
+            demOption.setRequired(true);
+
+            Option demOverlappingOption = new Option(OPT_OVERLAPPING_DEM_SHORT, OPT_OVERLAPPING_DEM_LONG, true, "!!! MANDATORY !!!: Has DEM overlapping pixels");
             demOption.setRequired(true);
 
             Option geoidOption = new Option(OPT_GEOID_SHORT, OPT_GEOID_LONG, true, "!!! MANDATORY !!!: Path to GEOID file");
@@ -314,7 +325,7 @@ public class OptionManager
             Option outputImageRes = new Option(OPT_OUTPUT_IMAGE_RES_SHORT, OPT_OUTPUT_IMAGE_RES_LONG, true, "(Mandatory for inverse loc) output folder");
             outputImageRes.setType(Double.class); // TODO  does not seem to work: read as array of String
             outputImageRes.setArgs(3);
-            outputImageRes.setRequired(true);
+            outputImageRes.setRequired(false);
 
             Option ignore_raw_shifts = new Option(OPT_DEACTIVATE_INS_RAW_SHIFT_SHORT, OPT_DEACTIVATE_INS_RAW_SHIFT_LONG, false,
                  "(Optional) Deactivate workaround for INS_RAW DATATAKE_TYPE due to https://esa-cams.atlassian.net/browse/GSANOM-22074\n"
@@ -338,6 +349,7 @@ public class OptionManager
             optionsNoFile.addOption(l1bOption);
             optionsNoFile.addOption(gippOption);
             optionsNoFile.addOption(demOption);
+            optionsNoFile.addOption(demOverlappingOption);
             optionsNoFile.addOption(geoidOption);
             optionsNoFile.addOption(steps);
            
@@ -372,7 +384,8 @@ public class OptionManager
                     // Test if all mandatory options are missing.
                     // As the config file is also missing, we must stop here !
                     if (!cmd.hasOption(OPT_OPERATION_SHORT) && !cmd.hasOption(OPT_L1B_SHORT) &&
-                           !cmd.hasOption(OPT_GIPP_SHORT) &&  !cmd.hasOption(OPT_DEM_SHORT) && 
+                           !cmd.hasOption(OPT_GIPP_SHORT) &&  
+                           !cmd.hasOption(OPT_DEM_SHORT) && !cmd.hasOption(OPT_OVERLAPPING_DEM_LONG) &&
                            !cmd.hasOption(OPT_GEOID_SHORT) && !cmd.hasOption(OPT_STEP_SHORT)) 
                     {
                         LOGGER.severe("At least one mandatory option is missing");
@@ -393,7 +406,7 @@ public class OptionManager
                 }
                 // Complete the help for arguments without files
                 showHelp("Without", optionsNoFile);
-                System.exit(1);
+                throw new Sen2VMException("Error in arguments provided");
             }
 
             // In case of inverse location: must check the needed options
@@ -405,7 +418,7 @@ public class OptionManager
                 {
                     LOGGER.severe("Some mandatory options are missing for Inverse Location process");
                     showHelp("Without", optionsNoFile);
-                    System.exit(1);
+                    throw new Sen2VMException("Some mandatory options are missing for Inverse Location process");
                 } // test presence of all inverse loc options
             } // test if inverse loc
         } // test ! areFiles
@@ -427,7 +440,7 @@ public class OptionManager
     * @param head specific message
     * @param options list of options
     */
-    private static void showHelp(String head, Options options)
+    public static void showHelp(String head, Options options)
     {
         HelpFormatter formatter = new HelpFormatter();
         formatter.printHelp(head + " files \n  java -jar sen2vm.jar",  "\n", options, "", true);

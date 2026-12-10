@@ -96,6 +96,8 @@ Where:
 
 ## 3. Inputs
 
+Inputs description can be accessed at [Inputs](documentation/Input/input_description.md)
+
 Inputs required by Sen2VM are:
 
 * L1B Product (see [How to Download L1B Data from CDSE](documentation/Input/L1B_CDSE_Download.md) for download instructions),
@@ -106,9 +108,8 @@ Inputs required by Sen2VM are:
 * Additional information for configuration.
 
 > [!NOTE]
-> The orekit-data is required to process the grid. During the first run, the orekit-data is extracted from the JAR file (.jar) and placed in the same directory as the JAR. The orekit-data can be replaced by the user if needed. The official orekit-data is available https://github.com/sen2vm/sen2vm-core/tree/main/orekit-data.
+> The orekit-data is required to process the grid. During the first run, the orekit-data is extracted from the JAR file (.jar) and placed in the same directory as the JAR. The orekit-data can be replaced by the user if needed. The official orekit-data is available https://github.com/sen2vm/sen2vm-core/tree/main/src/main/resources/orekit-data.
 
-Inputs description can be access at [Inputs](documentation/Input/input_description.md)
 
 ## 4. Outputs
 
@@ -152,6 +153,9 @@ Tests are more detailed in:
 
 It is to be noted that orthorectification using Sen2VM gave equivalent results than orthorectification of operational L1C products. In image below, no visual shift can be seen (precise mesured in report above; slight differences between L1B radiance and L1C reflectance can be observed:
 ![L1B Ortho versus L1C Operationnal Ortho](assets/images/README_Ortho_GIF.gif)
+
+For 2.0.0 version an orthorectification test was performed and showed that no regression was introduced incomparison to 1.3.0: [2.0.0_Orthovalidation_Over_Madeira.pdf](/documentation/Validation/2.0.0_Orthovalidation_Over_Madeira.pdf)
+However, some small differences are observed (not linked to 2.0.0 version) versus official tiles, which are under investigation.
 
 # 
 
