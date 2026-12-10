@@ -27,7 +27,7 @@
 > [!NOTE]
 > The orekit-data is required to process the grid. During the first run, the orekit-data is extracted from the JAR file (.jar) and placed in the same directory as the JAR. The orekit-data can be replaced by the user if needed. The official orekit-data is available https://github.com/sen2vm/sen2vm-core/tree/main/src/main/resources/orekit-data.
 
-Please note that the <mark>[orthorectification notebook](../../sen2vm-notebook/README_Notebooks.md)</mark> is available to ease configuration and usage.
+Please note that the [orthorectification notebooks](../../sen2vm-notebook/README_Notebooks.md) are available to ease configuration and usage.
 
 
 ## 1. Configuration
@@ -77,7 +77,7 @@ Those parameters can be sent to Sen2VM:
 * either by setting each argument in a command line see [HOWTO](../Usage/HOWTO.md)
 * either using an input configuration file in  [JSON format](https://en.wikipedia.org/wiki/JSON). An example of configuration file is available at: https://github.com/sen2vm/sen2vm-core/blob/main/src/test/resources/configuration_example.json :
 
-![Configuration file example](/assets/images/README_ConfigurationFileExample.png "Configuration file example.")
+[Configuration file schemas](/src/main/resources/schema_config.json "Configuration file schemas.")
 
 ### 1.1 L1B Product
 
@@ -218,11 +218,11 @@ The parameters file contains 2 fields:
 * “detectors”: detectors are passed through string representing Sentinel-2 detectors encoded in **2 digits**, **separated by “-”.** Detectors indexes are from **“01” to “12”.**
 * “bands”: bands are passed through string representing Sentinel-2 bands encoded in **2 digits with a “B”** before and **separated from “-”**. Bands are going from **“B01” to “B12”, including a “B8A”.**
 
-
-![Parameters file example](/assets/images/README_ParametersFileExample.png "Parameters file example.")
-
 If a field (“detectors” or “bands”) **is missing in** the params.json file, **all items of the missing field** will be processed. For example, if “bands” if absent from the previous example in figure above, Sen2VM will process all bands of detectors 1, 3 and 4.
 
+A third optional parameter "nb_cache_size" accept integer with minimal value of 1and can be used to overload the default maximum cache size of SXGEO for DEM tiles. More of them will speed up the process but will require more RAM.
+
+[Parameters file schemas](/src/main/resources/schema_params.json "Parameters file schemas.")
 
 > [!TIP]
 > It is to be noted that a small optimization in SXGEO is done not to reload DEM tiles when processing bands of the same resolution for the same detector.

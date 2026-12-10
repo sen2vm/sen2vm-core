@@ -145,7 +145,7 @@ public class CommandLineTest {
             // Test without list of detectors and list of bands
             String[] args5 = {
                  "-op", op,
-                "-l1b", outputDir2,
+                "-l1b", outputDir5,
                 "-gipp", gipp,
                 "-dem", dem,
                 "-do", demOverlap,
