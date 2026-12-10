@@ -1,6 +1,11 @@
 name: Java CI with Maven
 
-on: [ push ]
+on:
+  workflow_run:
+    workflows: ["SonarCloud analysis"]
+    types:
+     - requested
+
 
 permissions:
       packages: write
@@ -17,6 +22,8 @@ jobs:
       MAVEN_CLI_OPTS: "-s .CI/maven-settings.xml --file pom.xml --batch-mode --update-snapshots"
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Check Java Version
         run: |
           java -version
@@ -49,6 +56,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

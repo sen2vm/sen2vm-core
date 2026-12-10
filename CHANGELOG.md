@@ -23,7 +23,7 @@
     * Reduce SonarCloud warnings
     * Put on dependency check
     * Update dependencies for Notebooks venv
-  * Add missing tests (#42, but other tests added for command line tests also)
+  * Significantly improve global test coverage (especially for configuration, with for example #42, but other tests added for command line tests also)
 
 * Feature:
 

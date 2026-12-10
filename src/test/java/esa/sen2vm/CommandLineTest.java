@@ -138,6 +138,31 @@ public class CommandLineTest {
                                     outputDir4,
                                     1e-15,
                                     true);
+
+            // Test Dem Cache Size
+            String nameTest5 = "testDirectLocCommandLineArg5";
+            String outputDir5 = Config.createTestDir(Config.TDS.TDS1, nameTest5, "direct");
+            // Test without list of detectors and list of bands
+            String[] args5 = {
+                 "-op", op,
+                "-l1b", outputDir2,
+                "-gipp", gipp,
+                "-dem", dem,
+                "-do", demOverlap,
+                "-geoid", geoid,
+                "-steps", "600", "300", "100",
+                "-iers", iers,
+                "-alt", alt,
+                "-dcs", 8
+            };
+            Sen2VM.main(args2);
+            Utils.verifyDirectLoc(outputDir + "/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
+                                    iers,
+                                    deactivateAvailableRefining,
+                                    false,
+                                    outputDir5,
+                                    1e-15,
+                                    true);
         });
     }
 
@@ -259,6 +284,56 @@ public class CommandLineTest {
         });
 
         assertTrue(e.getMessage().contains("Error in arguments provided"));
+    }
+
+    @Test
+    void testTooManyDetectors()
+    {
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
+        {
+            String[] args = {
+                "-op", "direct",
+                "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12","13",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12",
+            };
+            // We expect an Issue as mandatory argument is missing
+            Sen2VM.main(args);
+        });
+
+        assertTrue(e.getMessage().contains("Maximum number of detectors is 12"));
+    }
+
+    @Test
+    void testTooManyDetectors()
+    {
+        Sen2VMException e = assertThrows(Sen2VMException.class, () ->
+        {
+            String[] args = {
+                "-op", "direct",
+                "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
+                "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
+                "-dem", "src/test/resources/DEM",
+                "-do", "tRue",
+                "-geoid", "src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx",
+                "-steps", "600", "300", "100",
+                "-iers", "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                "-alt", "true",
+                "-d", "01","02","03","04","05","06","07","08","09","10","11","12",
+                "-b", "B01","B02","B03","B04","B05","B06","B07","B08","B8A","B09","B10","B11","B12","B13",
+            };
+            // We expect an Issue as mandatory argument is missing
+            Sen2VM.main(args);
+        });
+
+        assertTrue(e.getMessage().contains("Maximum number of bands is 13"));
     }
 
     @Test

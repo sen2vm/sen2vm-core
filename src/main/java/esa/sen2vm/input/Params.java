@@ -92,8 +92,8 @@ public class Params extends InputFileManager
 
             if (bandsList.length > 13)
             {
-                LOGGER.severe("Maximum number of detectors is 13 (" + bandsList.length + ")");
-                throw new Sen2VMException("Maximum number of detectors is 13 (" + bandsList.length + ")");
+                LOGGER.severe("Maximum number of bands is 13 (" + bandsList.length + ")");
+                throw new Sen2VMException("Maximum number of bands is 13 (" + bandsList.length + ")");
             } 
             for (String band: bandsList)
             {
