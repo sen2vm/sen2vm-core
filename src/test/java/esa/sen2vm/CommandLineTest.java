@@ -153,7 +153,7 @@ public class CommandLineTest {
                 "-steps", "600", "300", "100",
                 "-iers", iers,
                 "-alt", alt,
-                "-dcs", 8
+                "-dcs", "8"
             };
             Sen2VM.main(args2);
             Utils.verifyDirectLoc(outputDir + "/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
@@ -312,7 +312,7 @@ public class CommandLineTest {
     }
 
     @Test
-    void testTooManyDetectors()
+    void testTooManyBands()
     {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
