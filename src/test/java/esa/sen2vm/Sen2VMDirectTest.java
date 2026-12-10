@@ -518,7 +518,7 @@ public class Sen2VMDirectTest
         {
             String nameTest_ref = "COPERNICUS_DEM";
             String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, "direct");
-            String config_ref = Config.config(configTmpDirectTDS1, outputDir_ref, stepBand10m, "direct", false);
+            String config_ref = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTest_ref, true, outputDir_ref);
             String params_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
             String[] args_ref = {"-c", config_ref, "-p", params_ref};
             Sen2VM.main(args_ref);
@@ -550,11 +550,13 @@ public class Sen2VMDirectTest
     {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
+            String[] detectors = new String[]{"01","02","03","04","05","06","07","08","09","10","11","12"};
+            String[] bands = new String[]{"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
             String testDem = "COPERNICUS_DEM_AWS";
-            String nameTest = "testDirectDem_" + testDem;
+            String nameTest = "testDirectDemFull_" + testDem;
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
             String config = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + testDem, false, outputDir);
-            String param = paramTmp;
+            String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
             // Utils.verifyDirectLoc(config, outputDir_ref,0.4);
