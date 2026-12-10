@@ -204,7 +204,7 @@ public class Config
         return outputConfig;
     }
 
-    public static String changeDem(String filePath, String demPath, String l1b_product)
+    public static String changeDem(String filePath, String demPath, boolean demOverlappingPixel, String l1b_product)
             throws FileNotFoundException, IOException, ParseException
     {
         JSONParser parser = new JSONParser();
@@ -214,6 +214,7 @@ public class Config
         objJson.put("l1b_product", l1b_product);
         JSONObject demJson = (JSONObject) objJson.get("dem");
         demJson.put("dem_path", demPath);
+        demJson.put("has_overlapping_pixels", demOverlappingPixel);
 
         JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
         inverse.put("output_folder", l1b_product);
