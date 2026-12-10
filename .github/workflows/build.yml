@@ -1,4 +1,4 @@
-name: Notebook run
+name: Maven Jobs
 
 on: [ push ]
 
