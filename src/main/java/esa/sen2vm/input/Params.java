@@ -54,6 +54,11 @@ public class Params extends InputFileManager
      */
     public List<BandInfo>  bands;
 
+    /**
+     * Integer of DEM cache size to overload default value of SXGEO
+     */
+    public int nbCacheSize = 0;
+
 
     /**
      * Constructor
@@ -94,7 +99,13 @@ public class Params extends InputFileManager
             {
                 this.bands.add(BandInfo.getBandInfoFromNameWithB(band));
             }
-        } 
+        }
+
+        // Read nbCacheSize overload if provided
+        if (commandLine.hasOption(OptionManager.OPT_NB_CACHE_SIZE_SHORT))
+        {
+
+        }
     } 
 
     /**
@@ -143,6 +154,12 @@ public class Params extends InputFileManager
             for(int i=0; i<bandList.length(); i++)
             {
                this.bands.add(BandInfo.getBandInfoFromNameWithB(bandList.getString(i)));
+            }
+
+            // Optional parameters
+            if (jsonObject.has("nb_cache_size"))
+            {
+                this.nbCacheSize = jsonObject.getInt("nb_cache_size");
             }
         }
         catch (JSONException | IOException e)

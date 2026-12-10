@@ -163,6 +163,9 @@ public class OptionManager
     public static final String OPT_BANDS_LIST_LONG = "bands";
     public static final String OPT_BANDS_LIST_SHORT = "b";
 
+    public static final String OPT_NB_CACHE_SIZE_LONG = "dem_cache_size";
+    public static final String OPT_NB_CACHE_SIZE_SHORT = "dcs";
+
     /**
      * Option to overwrite grid
      * (optional; no argument = no overwrite)
@@ -344,6 +347,11 @@ public class OptionManager
             bands.setArgs(Option.UNLIMITED_VALUES);
             bands.setRequired(false);
 
+            Option nbCacheSize = new Option(OPT_NB_CACHE_SIZE_SHORT, OPT_NB_CACHE_SIZE_LONG, true, "(optional) Integer to overload the default maximum cache size of SXGEO for DEM tiles. More of them will speed up the process but will require more RAM.");
+            nbCacheSize.setType(Integer.class);
+            nbCacheSize.setArgs(1);
+            nbCacheSize.setRequired(false);
+
             // Add the compulsory arguments
             optionsNoFile.addOption(operationOption);
             optionsNoFile.addOption(l1bOption);
@@ -371,6 +379,7 @@ public class OptionManager
             // Add the params arguments
             optionsNoFile.addOption(detectors);
             optionsNoFile.addOption(bands);
+            optionsNoFile.addOption(nbCacheSize);
 
             try
             {

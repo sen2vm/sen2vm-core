@@ -43,6 +43,7 @@ import org.sxgeo.input.dem.GeoidManager;
 import org.sxgeo.rugged.RuggedManager;
 import org.orekit.rugged.linesensor.LineDatation;
 import org.sxgeo.exception.SXGeoException;
+import org.sxgeo.properties.SXGeoOptions;
 
 import esa.sen2vm.enums.BandInfo;
 import esa.sen2vm.enums.DetectorInfo;
@@ -133,6 +134,13 @@ public class Sen2VM
 
             } // end areFiles
 
+            if (params.nbCacheSize != 0)
+            {
+                LOGGER.info("DEM Cache size of SXGEO is overloaded from " + SXGeoOptions.NB_CACHE_TILE + " to " + params.nbCacheSize);
+                SXGeoOptions.NB_CACHE_TILE = params.nbCacheSize;
+            }
+            
+
             //Read the parameters to process
             // Init all detectors and bands by default
             List<DetectorInfo> detectors = readDetectors(params);
@@ -207,7 +215,6 @@ public class Sen2VM
         // Build sensors list
         // ------------------
         HashMap<String, Sensor> sensorList = buildSensorList(detectors, bands, dataStripManager, gippManager);
-
 
         // Init rugged instance
         // --------------------
