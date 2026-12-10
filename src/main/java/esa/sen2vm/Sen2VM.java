@@ -149,7 +149,7 @@ public class Sen2VM
             LOGGER.log(Level.INFO, "Detectors list: {0}", detectors);
             LOGGER.log(Level.INFO, "Bands list: {0}", bands);
   
-            generateGrids(config, bands, detectors);
+            generateGrids(config, params, bands, detectors);
 
         }
         catch (IOException exception)
@@ -171,6 +171,7 @@ public class Sen2VM
 
     private static void generateGrids(
         final Configuration config,
+        final Params params,
         final List<BandInfo> bands,
         final List<DetectorInfo> detectors        
     ) throws Exception
@@ -183,7 +184,7 @@ public class Sen2VM
                                                 config.getIgnoreInsRawShifts());
 
         // Safe Manager
-        SafeManager safeManager = new SafeManager( config.getL1bProduct(), dataStripManager, config.getGridsOverwriting());
+        SafeManager safeManager = new SafeManager( config.getL1bProduct(), dataStripManager, params.getGridsOverwriting());
         Datastrip datastrip = safeManager.getDatastrip();
         // Test if no grids exists already
         testIfGridsExists(detectors,bands, config, safeManager);

@@ -59,6 +59,11 @@ public class Params extends InputFileManager
      */
     public int nbCacheSize = 0;
 
+    /**
+     * Boolan to overwrite outputs grids and deactivating the check of already existing grids
+     */
+    private boolean gridsOverwriting = Sen2VMConstants.GRIDS_OVERWRITING;
+
 
     /**
      * Constructor
@@ -105,6 +110,16 @@ public class Params extends InputFileManager
         if (commandLine.hasOption(OptionManager.OPT_NB_CACHE_SIZE_SHORT))
         {
 
+        }
+
+        // By default we won't overwrite grids. The option deactivate the overwriting
+        if (commandLine.hasOption(OptionManager.OPT_OVERWRITE_GRIDS_SHORT))
+        {
+            this.gridsOverwriting  = true;
+        }
+        else
+        { // We let the check
+            this.gridsOverwriting = false;
         }
     } 
 
@@ -161,6 +176,11 @@ public class Params extends InputFileManager
             {
                 this.nbCacheSize = jsonObject.getInt("nb_cache_size");
             }
+
+            if (jsonObject.has("grids_overwritings"))
+            {
+                this.gridsOverwriting = jsonObject.getBoolean("grids_overwritings");
+            }
         }
         catch (JSONException | IOException e)
         {
@@ -185,4 +205,15 @@ public class Params extends InputFileManager
     {
        return this.bands;
     }
+
+    /**
+     * Get the boolean which, if set to false, will activate the
+     * grids overwriting
+     * @return activate the grids overwriting (false by default)
+     */
+    public Boolean getGridsOverwriting()
+    {
+        return gridsOverwriting;
+    }
+
 }

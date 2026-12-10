@@ -4,13 +4,36 @@
 
 ### Main feature
 
+ * 
+
+### Updates
+
+* Fix:
+
+  * 
+
+* Feature:
+
+  * 
+
+* Doc:
+
+  * 
+
+## 2.0.0 (2026-12-10)
+
+### Main feature
+
  * Possibility to have DEM with no overlapping pixel.
  * Reactivate CI checks and update CI accordingly (tests/vulnerabilities)
  * Improve user experience
  * Clarify reference generation
 
 > [!IMPORTANT]
-> /!\ Configuration has changed and "dem" is now split into two subfields: dem_path & has_overlapping_pixels /!\
+> /!\ Configuration has changed and:
+>    * "dem" is now split into two subfields: dem_path & has_overlapping_pixels /!\
+>    * "grids_overwriting" is now in the params file and no more in the configuration file
+>    * "nb_cache_size" has been added in the params file as optional
 
 ### Updates
 
@@ -23,11 +46,15 @@
     * Reduce SonarCloud warnings
     * Put on dependency check
     * Update dependencies for Notebooks venv
+    * Simplify CI: #99
   * Significantly improve global test coverage (especially for configuration, with for example #42, but other tests added for command line tests also)
 
 * Feature:
 
   * Upgrade dependencis (SXGEO 0.3.1 with now official rugged usage; it required a Orekit 13 migration instead of 11): #30
+  * Handle DEM with no overlapping pixels: #50
+  * Allow changing cache size of DEM Tiles in RUGGED: #93
+  * Move grids overwriting in paramers section as it is not configuration: #94
 
 * Doc:
 
