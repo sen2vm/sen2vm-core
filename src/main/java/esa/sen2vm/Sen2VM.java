@@ -43,6 +43,7 @@ import org.sxgeo.input.dem.GeoidManager;
 import org.sxgeo.rugged.RuggedManager;
 import org.orekit.rugged.linesensor.LineDatation;
 import org.sxgeo.exception.SXGeoException;
+import org.sxgeo.properties.SXGeoOptions;
 
 import esa.sen2vm.enums.BandInfo;
 import esa.sen2vm.enums.DetectorInfo;
@@ -133,6 +134,13 @@ public class Sen2VM
 
             } // end areFiles
 
+            if (params.nbCacheSize != 0)
+            {
+                LOGGER.info("DEM Cache size of SXGEO is overloaded from " + SXGeoOptions.NB_CACHE_TILE + " to " + params.nbCacheSize);
+                SXGeoOptions.NB_CACHE_TILE = params.nbCacheSize;
+            }
+            
+
             //Read the parameters to process
             // Init all detectors and bands by default
             List<DetectorInfo> detectors = readDetectors(params);
@@ -141,7 +149,7 @@ public class Sen2VM
             LOGGER.log(Level.INFO, "Detectors list: {0}", detectors);
             LOGGER.log(Level.INFO, "Bands list: {0}", bands);
   
-            generateGrids(config, bands, detectors);
+            generateGrids(config, params, bands, detectors);
 
         }
         catch (IOException exception)
@@ -163,6 +171,7 @@ public class Sen2VM
 
     private static void generateGrids(
         final Configuration config,
+        final Params params,
         final List<BandInfo> bands,
         final List<DetectorInfo> detectors        
     ) throws Exception
@@ -175,7 +184,7 @@ public class Sen2VM
                                                 config.getIgnoreInsRawShifts());
 
         // Safe Manager
-        SafeManager safeManager = new SafeManager( config.getL1bProduct(), dataStripManager, config.getGridsOverwriting());
+        SafeManager safeManager = new SafeManager( config.getL1bProduct(), dataStripManager, params.getGridsOverwriting());
         Datastrip datastrip = safeManager.getDatastrip();
         // Test if no grids exists already
         testIfGridsExists(detectors,bands, config, safeManager);
@@ -207,7 +216,6 @@ public class Sen2VM
         // Build sensors list
         // ------------------
         HashMap<String, Sensor> sensorList = buildSensorList(detectors, bands, dataStripManager, gippManager);
-
 
         // Init rugged instance
         // --------------------

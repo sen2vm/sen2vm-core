@@ -15,7 +15,12 @@
 
 # Inputs
 
-**Inputs required by Sen2VM are:**
+To launch Sen2VM, 2 types of inputs can be provided:
+
+* processing parameters: These parameters can serve to optimise processing, with parallelisation, RAM/Speed trade off for example.
+* configuration: These parameters are used to provide the input product and configured Sen2VM to have the expected scientic results.
+
+**Configuration inputs required by Sen2VM are:**
 
 * L1B Product, accessible through **[Copernicus Data Space Ecosystem](https://dataspace.copernicus.eu/)**. *Please note that special access for L1B products might be required by submitting  a request via the [FAQ section](https://documentation.dataspace.copernicus.eu/FAQ.html).* For detailed download instructions, see **[How to Download L1B Data from CDSE](L1B_CDSE_Download.md)**.
 * Some GIPP files *(parameters files used in operational production, defining Satellites)*, accessible through **[sen2vm-gipp-database](https://github.com/sen2vm/sen2vm-gipp-database)**
@@ -27,10 +32,36 @@
 > [!NOTE]
 > The orekit-data is required to process the grid. During the first run, the orekit-data is extracted from the JAR file (.jar) and placed in the same directory as the JAR. The orekit-data can be replaced by the user if needed. The official orekit-data is available https://github.com/sen2vm/sen2vm-core/tree/main/src/main/resources/orekit-data.
 
-Please note that the <mark>[orthorectification notebook](../../sen2vm-notebook/README_Notebooks.md)</mark> is available to ease configuration and usage.
+Please note that the [orthorectification notebooks](../../sen2vm-notebook/README_Notebooks.md) are available to ease configuration and usage.
+
+## 1. Parameters file (Processing)
+
+Sen2VM calls SXGEO which is a mono-thread software. **Sen2VM is also designed to be a mono-threaded software.** However, as computations can be long, and because each couple detector/band is an independent model, user might want to process only parts of the Datastrip per thread. This capability is handled by SXGEO and was propagated to Sen2VM. This way, users can parallelize the process by itself, outside of Sen2VM.
+
+The selection of detectors and bands to process is defined in a JSON parameters file. **If this file is not provided, Sen2VM will process all detectors/bands**.
+
+The parameters file contains 2 fields:
+* “detectors”: detectors are passed through string representing Sentinel-2 detectors encoded in **2 digits**, **separated by “-”.** Detectors indexes are from **“01” to “12”.**
+* “bands”: bands are passed through string representing Sentinel-2 bands encoded in **2 digits with a “B”** before and **separated from “-”**. Bands are going from **“B01” to “B12”, including a “B8A”.**
+
+If a field (“detectors” or “bands”) **is missing in** the params.json file, **all items of the missing field** will be processed. For example, if “bands” if absent from the previous example in figure above, Sen2VM will process all bands of detectors 1, 3 and 4.
+
+> [!TIP]
+> It is to be noted that a small optimization in SXGEO is done not to reload DEM tiles when processing bands of the same resolution for the same detector.
+
+Some optional parameters can also be configured as described in the table below.
+
+All parameters ca, be resumed with the following table (schema are available at [Parameters file schemas](/src/main/resources/schema_params.json "Parameters file schemas.")):
+
+| Name | Type | Required |                                                                                                             Description                                                                                                                                           |
+| ----------- | :------: | :-----------: |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
+| “detectors” | list of String  | Optional      | See description above |
+| “bands” | list of String | Optional      | See description above |
+| grids_overwriting | boolean  | Optional      |                                                                                             Activate the grids overwritings if the grids have already or partialy computed. It is false by default.                                                                                             |
+| nb_cache_size | integer  | Optional      |                                                                                             Accept integer with minimal value of 1 and can be used to overload the default maximum cache size of SXGEO for DEM tiles. More of them will speed up the process but will require more RAM. It is particularly usefull to increase it in High latitudes as DEM tile cover smaller ground area and are lighter in size.|
 
 
-## 1. Configuration
+## 2. Configuration
 
 The configuration is related to all information about:
 
@@ -41,16 +72,16 @@ Each parameter description can be found in the table below:
 
 | Name | Type | Required |                                                                                                             Description                                                                                                                                           |
 | ----------- | :------: | :-----------: |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
-| l1b_product | string   | **Mandatory** |                                                                     Path to L1B_PRODUCT folder, where L1B_Product format is in SAFE format (described in §[L1B Product](#11-l1b-product), including DATASTRIP + GRANULE)                                                                      |
-| gipp_folder | string   | **Mandatory** |                                                                    Path to a folder containing at least the 3 types of GIPP required by Sen2VM (other will be ignored). For more information, refer to §[GIPP](#12-gipp).                                                                     |
-| auto_gipp_selection  | boolean  | Optional      |                                                                                                If true (default), the GIPPs are selected automaticaly from the datastrip metadata and an untar extraction is performed if necessary. Otherwise, the GIPPs must have a single, non-multiple version. This option is mainly intended for experimental use to test custom GIPP values (see GIPP section § [GIPP](#12-gipp)</mark>)      |
+| l1b_product | string   | **Mandatory** |                                                                     Path to L1B_PRODUCT folder, where L1B_Product format is in SAFE format (described in §[L1B Product](#21-l1b-product), including DATASTRIP + GRANULE)                                                                      |
+| gipp_folder | string   | **Mandatory** |                                                                    Path to a folder containing at least the 3 types of GIPP required by Sen2VM (other will be ignored). For more information, refer to §[GIPP](#22-gipp).                                                                     |
+| auto_gipp_selection  | boolean  | Optional      |                                                                                                If true (default), the GIPPs are selected automaticaly from the datastrip metadata and an untar extraction is performed if necessary. Otherwise, the GIPPs must have a single, non-multiple version. This option is mainly intended for experimental use to test custom GIPP values (see GIPP section § [GIPP](#22-gipp)</mark>)      |
 |dem          | Section  | **Mandatory** |                                                                                                    |
-| - dem: "dem_path" | string   | **Mandatory** |                                                                                                    Path to the FOLDER containing a DEM in the right format (cf §[Altitude/DEM](#131-dem)).                                                                                                    |
+| - dem: "dem_path" | string   | **Mandatory** |                                                                                                    Path to the FOLDER containing a DEM in the right format (cf §[Altitude/DEM](#231-dem)).                                                                                                    |
 | - dem: "has_overlapping_pixels" | boolean   | **Mandatory** |                                                                                                    Does your DEM have overlapping pixels between adhacent tiles. You can open two adjacent DEM tiles in qgis for example to see it visually                                                                                                    |
-|geoid        | string   | **Mandatory** |                                                                                                  Path to the FILE containing a GEOID in the right format (cf §[Altitude/GEOID](#132-geoid))                                                                                                   |
-| iers        | string   | Optional      |                                                                                                  Path to the IERS folder containing the IERS file in the right format (cf §[IERS](#14-iers))                                                                                                  |
+|geoid        | string   | **Mandatory** |                                                                                                  Path to the FILE containing a GEOID in the right format (cf §[Altitude/GEOID](#232-geoid))                                                                                                   |
+| iers        | string   | Optional      |                                                                                                  Path to the IERS folder containing the IERS file in the right format (cf §[IERS](#24-iers))                                                                                                  |
 | operation    | string   | **Mandatory** |                                                    In term of operation you can select the following Sen2VM configurations:<ul><li>“direct”: to compute direct location grids</li><li>“inverse”: to compute inverse location grids</li></ul>                                                    |
-| deactivate_available_refining| boolean  | Optional      |                                          If set to false (default), refining information (if available in Datastrip Metadata) are used to correct the model before geolocation, cf. product description in §[L1B Product](#112-refining-information)                                          |
+| deactivate_available_refining| boolean  | Optional      |                                          If set to false (default), refining information (if available in Datastrip Metadata) are used to correct the model before geolocation, cf. product description in §[L1B Product](#212-refining-information)                                          |
 | export_alt   | boolean  | Optional      |  If set to false (default), direct location grids will include only two bands: **Long/Lat**. If set to true, a third band representing the **Altitude** will also be exported, increasing the output grid size. See product description in §[Direct location grids](../Output/output_direct_loc.md)  |
 | grids_overwriting | boolean  | Optional      |                                                                                             Activate the grids overwritings if the grids have already or partialy computed. It is false by default.                                                                                             |
 | steps       | double    | **Mandatory** | The step is mandatory and must be specified  as one per resolution: “10m_bands”, “20m_bands” & “60m_bands””. Please note that only floating numbers in the format NNNN.DDD are accepted and that the unit is given in pixel for direct location and in metrics of referential system for inverse location. **For direct location grids, the GRID step value cannot be under 1.** |
@@ -77,9 +108,9 @@ Those parameters can be sent to Sen2VM:
 * either by setting each argument in a command line see [HOWTO](../Usage/HOWTO.md)
 * either using an input configuration file in  [JSON format](https://en.wikipedia.org/wiki/JSON). An example of configuration file is available at: https://github.com/sen2vm/sen2vm-core/blob/main/src/test/resources/configuration_example.json :
 
-![Configuration file example](/assets/images/README_ConfigurationFileExample.png "Configuration file example.")
+[Configuration file schemas](/src/main/resources/schema_config.json "Configuration file schemas.")
 
-### 1.1 L1B Product
+### 2.1 L1B Product
 
 > [!NOTE]
 > L1B products can be downloaded at [https://browser.dataspace.copernicus.eu/](https://browser.dataspace.copernicus.eu/). Please note that special access for L1B products might be required by submitting  a request via the FAQ section. For detailed step-by-step instructions on how to download L1B data from the Copernicus Data Space Browser, please refer to the [How to Download L1B Data from CDSE](L1B_CDSE_Download.md) guide.
@@ -89,8 +120,9 @@ Those parameters can be sent to Sen2VM:
 
 > [!NOTE]
 > The [orthorectification notebook](../../sen2vm-notebook/README_Notebooks.md) does not work with products in PDI format. For more information, see the Sentinel-2 Product specification document: [S2-PDGS-CS-DI-PSD-V15.0](https://sentinels.copernicus.eu/documents/d/sentinel/s2-pdgs-cs-di-psd-v15-0).
+> Please also note that that if you don't have the SAFMTD (from SAFE format) and that you then have a PDI, you can construct a sufficient FAKE SAFMTD with [pdi2safe.py](../assets/scripts/pdi2safe.py) conversion script from the DATASTRIP metadata
 
-#### 1.1.1 L1B Product input tree structure
+#### 2.1.1 L1B Product input tree structure
 
 The mandatory inputs for Sen2VM are the Datastrip and the Granules metadata. 
 
@@ -113,18 +145,18 @@ Finally the GRANULE folder shall contain one folder per granule, each with the G
 \[...\]
 
 
-#### 1.1.2 Refining information
+#### 2.1.2 Refining information
  
 Refining for Sentinel-2 refers to geolocation refinement that aims at correcting the satellite geometric models relative to the [**G**lobal **R**eference **I**mage](https://s2gri.csgroup.space).
 
 Refining information can be found in the Datastrip metadata. If refined, the model of the satellite shall be adjusted accordingly. This information is stored in the field “Level-1B_DataStrip_ID/Image_Data_Info//Geometric_Info/Refined_Corrections_List/Refined_Corrections/MSI_State”. It is present only if the flag “Image_Refining” is set to “REFINED” and absent if set to “NOT_REFINED”.
 ![Refining information inside Datastrip metadata](/assets/images/README_RefiningInformationInsideDatastripMetadata.png "Refining information inside Datastrip metadata.")
 
-An optional boolean argument is available in the configuration file (see §[2.1 Configuration file](#21-configuration-file)): deactivate_available_refining.
+An optional boolean argument is available in the configuration file (see §[2 Configuration](#2-configuration)): deactivate_available_refining.
 > [!WARNING]
 > **By default, it is set at false**, meaning that the refining **information shall be taken into account** if available in the Datastrip Metadata. However, **if set at true**, the Datastrip shall be **considered as NOT_REFINED**, meaning ignoring the refining information.
 
-### 1.2 GIPP
+### 2.2 GIPP
 
 GIPP are configuration files used in operation to:
 
@@ -136,7 +168,7 @@ By nature, GIPP are versionnable. It is important to process with the version us
 > [!WARNING]
 > **A check is implemented** to verify that the version used is the same than the one listed in the Datastrip metadata (**check on the name**). This check can be deactivated through "auto_gipp_selection" parameter. **This parameter is optional, and by default, its value is set to true.**.
 
-The versions of the GIPP used in operation are listed in the L1B Datastrip Metadata of the L1B product (see §[1.1 L1B Product](#11-l1b-product)), in the tag _Level-1B_DataStrip_ID/Auxiliary_Data_Info/GIPP_LIST_, as illustrated below:
+The versions of the GIPP used in operation are listed in the L1B Datastrip Metadata of the L1B product (see §[2.1 L1B Product](#21-l1b-product)), in the tag _Level-1B_DataStrip_ID/Auxiliary_Data_Info/GIPP_LIST_, as illustrated below:
 
 ![GIPP list in L1B Datastrip metadata](/assets/images/README_GIPPListInL1BDatastripMetadata.png "GIPP list in L1B Datastrip metadata.")
 
@@ -158,15 +190,15 @@ The GIPP required are the following ones:
     
 * **GIP_BLINDP**: contains information on blind pixel, contained in BLIND_PIXEL_NUMBER tag: _[DATA/BAND/BLIND_PIXEL_NUMBER]_, available **per band**
 
-### 1.3 Altitude
+### 2.3 Altitude
 
 The main purpose of the tool is to add geolocation to the L1B product images. Hence to be precise, the altitude shall be taken into account, as its importance is far from neglectable on final geolocation, as illustrated below:
 
 ![Altitude importance on geolocation](/assets/images/README_AltitudeImportanceOnGeolocation.png "Altitude importance on geolocation.")
 
-For this, as Sen2VM uses SXGEO (OREKIT/RUGGED), a GEOID and a DEM shall be used. So, path of both shall be provided in input (cf §[1 Configuration file](#1-configuration)).
+For this, as Sen2VM uses SXGEO (OREKIT/RUGGED), a GEOID and a DEM shall be used. So, path of both shall be provided in input (cf §[2 Configuration file](#2-configuration)).
 
-#### 1.3.1 DEM
+#### 2.3.1 DEM
 
 > [!NOTE]
 > The recommended way to obtain Copernicus DEM for Sen2VM is the [CDSE-Copernicus-DEM-downloader](https://github.com/senbox-org/CDSE-Copernicus-DEM-downloader) tool, which downloads 1°×1° geocells compatible with Sen2VM. For detailed instructions, see [How to Download Copernicus DEM for Sen2VM](DEM_CDSE_Download.md).
@@ -181,12 +213,12 @@ Sen2VM also handles mosaic of square degree DEM.
 
  Examples of DEM structures can be found in [/src/test/resources/DEM/](/src/test/resources/DEM)
 
-#### 1.3.2 GEOID
+#### 2.3.2 GEOID
 
 The GEOID shall be readable by gdal. One example of GEOID is available at [S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx](/src/test/resources/DEM_GEOID/S2__OPER_DEM_GEOIDF_MPC__20200112T130120_S20190507T000000.gtx)
 
 
-### 1.4 IERS
+### 2.4 IERS
 
 The IERS represents the ["International Earth Rotation and Reference Systems"](https://www.iers.org/IERS/EN/Home/home_node.html). It is important to have a valid and precise one to get a precise geolocation. During operational processing of the Sentinel-2 data, IERS information are integrated in the L1B metadata datastrip, hence IERS information are available in the L1B product used in input, in the field _Level-1B_DataStrip_ID/Auxiliary_Data_Info/IERS_Bulletin_ as illustrated below:
 
@@ -208,24 +240,6 @@ Hence an IERS bulletin can be provided in input by users (as optional).
 
 Format of the IERS bulletin that can be provided is [Bulletin A](https://www.iers.org/IERS/EN/Publications/Bulletins/bulletins.html)
 
-## 2. Parameters file
-
-Sen2VM calls SXGEO which is a mono-thread software. **Sen2VM is also designed to be a mono-threaded software.** However, as computations can be long, and because each couple detector/band is an independent model, user might want to process only parts of the Datastrip per thread. This capability is handled by SXGEO and was propagated to Sen2VM. This way, users can parallelize the process by itself, outside of Sen2VM.
-
-The selection of detectors and bands to process is defined in a JSON parameters file. **If this file is not provided, Sen2VM will process all detectors/bands**.
-
-The parameters file contains 2 fields:
-* “detectors”: detectors are passed through string representing Sentinel-2 detectors encoded in **2 digits**, **separated by “-”.** Detectors indexes are from **“01” to “12”.**
-* “bands”: bands are passed through string representing Sentinel-2 bands encoded in **2 digits with a “B”** before and **separated from “-”**. Bands are going from **“B01” to “B12”, including a “B8A”.**
-
-
-![Parameters file example](/assets/images/README_ParametersFileExample.png "Parameters file example.")
-
-If a field (“detectors” or “bands”) **is missing in** the params.json file, **all items of the missing field** will be processed. For example, if “bands” if absent from the previous example in figure above, Sen2VM will process all bands of detectors 1, 3 and 4.
-
-
-> [!TIP]
-> It is to be noted that a small optimization in SXGEO is done not to reload DEM tiles when processing bands of the same resolution for the same detector.
 
 #
 

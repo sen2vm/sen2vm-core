@@ -47,10 +47,6 @@
               "type": "boolean",
               "description": "(optional) Export altitude in direct location grid"
           },
-        "grids_overwriting": {
-              "type": "boolean",
-              "description": "(optional) Force overwritting of output grids even if already existing. Default = false. **Be careful when doing this ot lunch with same configuration**"
-          },
         "steps": {
             "type": "object",
             "properties": {

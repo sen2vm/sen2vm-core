@@ -16,6 +16,15 @@
         "enum": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B09", "B10", "B11", "B12"]
       },
       "description": "List of all the bands we want to process, allowed elements are string between B01 and B12."
-    }
+    },
+    "nb_cache_size": {
+      "type": "integer",
+      "min": 1,
+      "description": "Parameter to overload the default maximum cache size of SXGEO for DEM tiles. More of them will speed up the process but will require more RAM."
+    },
+    "grids_overwriting": {
+          "type": "boolean",
+          "description": "(optional) Force overwritting of output grids even if already existing. Default = false. **Be careful when doing this ot lunch with same configuration**"
+      }
   }
 }

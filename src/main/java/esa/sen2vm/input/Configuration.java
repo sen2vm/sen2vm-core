@@ -45,7 +45,6 @@ public class Configuration extends InputFileManager
     private String l1bProduct;
     private String gippFolder;
     private boolean gippVersionCheck = Sen2VMConstants.AUTO_GIPP_SELECTION;
-    private boolean gridsOverwriting = Sen2VMConstants.GRIDS_OVERWRITING;
     private String dem;
     private boolean demHasOverlappingPixels;
     private String geoid;
@@ -127,16 +126,6 @@ public class Configuration extends InputFileManager
         else
         { // We let the check
             this.gippVersionCheck = true;
-        }
-
-        // By default we won't overwrite grids. The option deactivate the overwriting
-        if (commandLine.hasOption(OptionManager.OPT_OVERWRITE_GRIDS_SHORT))
-        {
-            this.gridsOverwriting  = true;
-        }
-        else
-        { // We let the check
-            this.gridsOverwriting = false;
         }
 
         // By default we want the refining. The option deactivate the refining
@@ -238,18 +227,6 @@ public class Configuration extends InputFileManager
             {
                 this.gippVersionCheck = jsonObject.getBoolean("auto_gipp_selection");
             }
-            if (jsonObject.has("grids_overwritings"))
-            {
-                this.gridsOverwriting = jsonObject.getBoolean("grids_overwritings");
-            }
-            if (jsonObject.has("grids_overwriting"))
-            {
-                this.gridsOverwriting = jsonObject.getBoolean("grids_overwriting");
-            }
-            if (jsonObject.has("grids_overwriting"))
-            {
-                this.gridsOverwriting = jsonObject.getBoolean("grids_overwriting");
-            }
             if (jsonObject.has("iers"))
             {
                 this.iers = jsonObject.getString("iers");
@@ -344,16 +321,6 @@ public class Configuration extends InputFileManager
     public Boolean getGippVersionCheck()
     {
         return gippVersionCheck;
-    }
-
-    /**
-     * Get the boolean which, if set to false, will activate the
-     * grids overwriting
-     * @return activate the grids overwriting (false by default)
-     */
-    public Boolean getGridsOverwriting()
-    {
-        return gridsOverwriting;
     }
 
     /**
