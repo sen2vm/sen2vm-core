@@ -177,9 +177,9 @@ public class Params extends InputFileManager
                 this.nbCacheSize = jsonObject.getInt("nb_cache_size");
             }
 
-            if (jsonObject.has("grids_overwritings"))
+            if (jsonObject.has("grids_overwriting"))
             {
-                this.gridsOverwriting = jsonObject.getBoolean("grids_overwritings");
+                this.gridsOverwriting = jsonObject.getBoolean("grids_overwriting");
             }
         }
         catch (JSONException | IOException e)
