@@ -15,7 +15,8 @@
 
 * Feature:
 
-  * 
+  * Allow 2 thresholds (For Coordinates and Altitudes) in CI DirectLocTests to have finer thresholds (#98)
+  * Improve SonarCloud analysis in CI
 
 * Doc:
 

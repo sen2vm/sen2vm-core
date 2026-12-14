@@ -137,7 +137,6 @@ public class Sen2VMDirectTest
 
             LOGGER.warning("Threshold released at: " + THRESHOLD_DIR_HIGH); // https://github.com/sen2vm/sen2vm-core/issues/15
             Utils.verifyDirectLoc(config, refDir + "/" + nameTest, THRESHOLD_DIR_HIGH, THRESHOLD_DIR_ALT, true);
-            // Utils.verifyDirectLoc(config, refDir + "/" + nameTest);
         } catch (Sen2VMException e) {
             LOGGER.warning(e.getMessage());
             e.printStackTrace();
@@ -673,8 +672,7 @@ public class Sen2VMDirectTest
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
-            // Utils.verifyDirectLoc(config, refDir + "/" + nameTest, 3.41e-6); // References haven't been regenerated since migration to new Orekit, hence threhsold is put a little higher
-            Utils.verifyDirectLoc(config, refDir + "/" + nameTest, 3.41e-6, THRESHOLD_DIR_ALT, true);
+            Utils.verifyDirectLoc(config, refDir + "/" + nameTest, 3.41e-6, THRESHOLD_DIR_ALT, true); // References haven't been regenerated since migration to new Orekit, hence threhsold is put a little higher
 
             String nameTest2 = "testDirectLocRawShifted";
             String outputDir2 = Config.createTestDir(Config.TDS.TDS2, nameTest2, "direct");
