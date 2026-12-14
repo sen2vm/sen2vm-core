@@ -19,6 +19,7 @@ package esa.sen2vm.input.datastrip;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -112,7 +113,7 @@ public class DataStripManager
     /**
      * Datastrip for L1B
      */
-    protected Level1B_DataStrip l1B_datastrip = null;
+    protected Level1B_DataStrip l1bDatastrip = null;
 
     /**
      * DATATAKE_TYPE
@@ -141,7 +142,7 @@ public class DataStripManager
     /**
      * List of granule positon by Detector in Datatrip (10m)
      */
-    protected static Map[] positionGranuleByDetector;
+    protected Map[] positionGranuleByDetector;
 
     /**
      * Min granule line found in Datastrip (10m)
@@ -187,11 +188,6 @@ public class DataStripManager
     private RefiningInfo refiningInfo = new RefiningInfo();
 
     /**
-     * Refined Corrections List for L1B data
-     */
-    private List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B;
-
-    /**
      * Constructor from SAD XML file and necessary data files
      * @param dsFilePath path to SAD XML file
      * @param iersFilePath path to the IERS file
@@ -210,18 +206,40 @@ public class DataStripManager
     }
 
     public static void extractDirectoryFromJar(URI jarPath, String sourceDir, String targetDir) throws IOException {
+        
+        Path targetPath = Paths.get(targetDir).toAbsolutePath().normalize();
+
         try (JarFile jarFile = new JarFile(new File(jarPath))) {
             jarFile.stream()
                    .filter(entry -> entry.getName().startsWith(sourceDir) && !entry.isDirectory())
                    .forEach(entry -> {
-                       File outFile = new File(targetDir.toString(), entry.getName().substring(sourceDir.length()));
-                       outFile.getParentFile().mkdirs();
-                       try (InputStream is = jarFile.getInputStream(entry)) {
-                           Files.copy(is, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                       } catch (IOException e) {
-                           e.printStackTrace();
-                       }
+                        Path  outPath = targetPath.resolve(
+                            entry.getName().substring(sourceDir.length())
+
+                        ).normalize();
+
+                        // Prevent Zip Slip
+                        if (!outPath.startsWith(targetPath))
+                        {
+                            throw new UncheckedIOException(new IOException("Invalid JAR entry path:" + entry.getName()));
+                        }
+
+                        try
+                        {
+                            File outFile = new File(targetDir, entry.getName().substring(sourceDir.length()));
+                            outFile.getParentFile().mkdirs();
+                            try (InputStream is = jarFile.getInputStream(entry)) {
+                                Files.copy(is, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                            }
+                        }
+                        catch (IOException e)
+                        {
+                            throw new UncheckedIOException(e);
+                        }
                    });
+        } catch (UncheckedIOException e)
+        {
+            throw e.getCause();
         }
     }
 
@@ -234,7 +252,7 @@ public class DataStripManager
      * @throws Sen2VMException
      */
     protected void loadFile(String dsFilePath, String iersFilePath,
-                            Boolean activateAvailableRefining) throws Sen2VMException
+                            boolean activateAvailableRefining) throws Sen2VMException
     {
         try
         {
@@ -244,9 +262,9 @@ public class DataStripManager
 
             File datastripFile = new File(dsFilePath);
             JAXBElement<Level1B_DataStrip> jaxbElement = (JAXBElement<Level1B_DataStrip>) jaxbUnmarshaller.unmarshal(datastripFile);
-            l1B_datastrip = jaxbElement.getValue();
+            this.l1bDatastrip = jaxbElement.getValue();
 
-            Boolean isRawDatastrip = (l1B_datastrip.getGeneral_Info().getDatatake_Info().getDATATAKE_TYPE().value() == "INS-RAW");
+            boolean isRawDatastrip = l1bDatastrip.getGeneral_Info().getDatatake_Info().getDATATAKE_TYPE().value().equals("INS-RAW");
             if (isRawDatastrip)
             {
                 LOGGER.info("DATATAKE_TYPE is INS-RAW");
@@ -254,15 +272,15 @@ public class DataStripManager
                 LOGGER.info("DATATAKE_TYPE is NOT INS-RAW");
             }
             //this.isRaw is containing deactivate raw shifts
-            if (this.isRaw & isRawDatastrip)
+            if (this.isRaw && isRawDatastrip)
                 LOGGER.info("Deactivation of INS-RAW shifts");
             this.isRaw = (isRawDatastrip && !this.isRaw);
 
-            sensorConfiguration = l1B_datastrip.getImage_Data_Info().getSensor_Configuration();
+            sensorConfiguration = this.l1bDatastrip.getImage_Data_Info().getSensor_Configuration();
 
-            auxiliaryDataInfo = l1B_datastrip.getAuxiliary_Data_Info();
-            String orekit_data_name = Sen2VMConstants.OREKIT_DATA_TEST_DIR;
-            Path orekit_data_path = Paths.get(orekit_data_name);
+            auxiliaryDataInfo = this.l1bDatastrip.getAuxiliary_Data_Info();
+            String orekitDataName = Sen2VMConstants.OREKIT_DATA_TEST_DIR;
+            Path orekitDataPath = Paths.get(orekitDataName);
             // get jar url to extract orekit data
             URL jarUrl = DataStripManager.class
                 .getProtectionDomain()
@@ -273,35 +291,31 @@ public class DataStripManager
             Path targetPath = parentPath.resolve(Sen2VMConstants.OREKIT_DATA_DIR);
             if(!Files.isDirectory(basePath)) 
             {
-                orekit_data_path=targetPath;
+                orekitDataPath=targetPath;
             }//otherwise is test case use src/main/resource
             // check orekit data dir exist, otherwise it will extracted from jar
-            if(!Files.isDirectory(orekit_data_path))
+            if(!Files.isDirectory(orekitDataPath))
             {
                 // extract orekit-data from jar and save in  Sen2VMConstants.OREKIT_DATA_DIR_SAVE
-                extractDirectoryFromJar(jarUrl.toURI(),Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR,orekit_data_path.toString());
-                LOGGER.info("Initializing: copy of the Orekit-data: "+orekit_data_path.toString());
+                extractDirectoryFromJar(jarUrl.toURI(),Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR,orekitDataPath.toString());
+                LOGGER.log(Level.INFO,"Initializing: copy of the Orekit-data: {0}", orekitDataPath);
             }
-            LOGGER.info("Orekit-data: "+orekit_data_path);
-            initOrekitRessources(orekit_data_path.toString(), iersFilePath, l1B_datastrip.getGeneral_Info().getDatastrip_Time_Info());
+            LOGGER.log(Level.INFO,"Orekit-data: {0}", orekitDataPath);
+            initOrekitRessources(orekitDataPath.toString(), iersFilePath, this.l1bDatastrip.getGeneral_Info().getDatastrip_Time_Info());
 
             // Test if we need to take refining data into account according to the flag
-            if (activateAvailableRefining)
+            if (activateAvailableRefining && this.l1bDatastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining() != null)
             {
-                if (l1B_datastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining() != null)
+                String refinedType = this.l1bDatastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining().getFlag();
+                if (refinedType.equalsIgnoreCase("REFINED"))
                 {
-                    String refinedType = l1B_datastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining().getFlag();
-                    if (refinedType.equalsIgnoreCase("REFINED"))
-                    {
-                        // get the list of corrections
-                        refinedCorrectionsListL1B = l1B_datastrip.getImage_Data_Info().getGeometric_Info().getRefined_Corrections_List().getRefined_Corrections();
+                    List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B = this.l1bDatastrip.getImage_Data_Info().getGeometric_Info().getRefined_Corrections_List().getRefined_Corrections();
 
-                        // get the datastrip start and stop time
-                        A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo = l1B_datastrip.getGeneral_Info().getDatastrip_Time_Info();
+                    // get the datastrip start and stop time
+                    A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo = this.l1bDatastrip.getGeneral_Info().getDatastrip_Time_Info();
 
-                        // update the refiningInfo
-                        readRefinedCorrections(dataStripTimeInfo, refinedCorrectionsListL1B);
-                    }
+                    // update the refiningInfo
+                    readRefinedCorrections(dataStripTimeInfo, refinedCorrectionsListL1B);
                 }
             }
 
@@ -316,13 +330,7 @@ public class DataStripManager
         } catch (JAXBException e) {
             LOGGER.warning("Error reading the file: " + dsFilePath);
             throw new Sen2VMException(e);
-        } catch (OrekitException e) {
-            throw new Sen2VMException(e);
-        } catch (SXGeoException e) {
-            throw new Sen2VMException(e);
-        } catch(URISyntaxException e) {
-            throw new Sen2VMException(e);
-        } catch(IOException e) {
+        } catch(IOException | OrekitException | SXGeoException | URISyntaxException e) {
             throw new Sen2VMException(e);
         }
     }
@@ -334,13 +342,13 @@ public class DataStripManager
     {
         positionGranuleByDetector = new Map[Sen2VMConstants.NB_DETS];
 
-        List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector> det_list = l1B_datastrip.getImage_Data_Info().getGranules_Information().getDetector_List().getDetector();
-        for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector det : det_list)
+        List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector> detList = this.l1bDatastrip.getImage_Data_Info().getGranules_Information().getDetector_List().getDetector();
+        for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector det : detList)
         {
-            List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule> gr_list = det.getGranule_List().getGranule();
+            List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule> grList = det.getGranule_List().getGranule();
             Map<String, Integer> granulePosition = new HashMap<>();
 
-            for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule gr : gr_list)
+            for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule gr : grList)
             {
                 granulePosition.put(gr.getGranuleId(), gr.getPOSITION());
             }
@@ -368,8 +376,8 @@ public class DataStripManager
         }
         Map.Entry<String, Integer> min = Collections.min(filteredGranulesDetector.entrySet(),  Map.Entry.comparingByValue());
         Map.Entry<String, Integer> max = Collections.max(filteredGranulesDetector.entrySet(),  Map.Entry.comparingByValue());
-        String[] minmax = { min.getKey(), max.getKey() };
-        return minmax;
+        
+        return new String[]  { min.getKey(), max.getKey() };
     }
 
     /**
@@ -386,7 +394,7 @@ public class DataStripManager
         {
             // Set up default Orekit data
             File orekitDataDir = new File(orekitDataPath);
-            if (orekitDataDir == null || (!orekitDataDir.exists()))
+            if (!orekitDataDir.exists())
             {
                 throw new Sen2VMException("Orekit-data dir not found" + orekitDataPath);
             }
@@ -592,7 +600,7 @@ public class DataStripManager
         HashSet<AbsoluteDate> dateSet = new HashSet<AbsoluteDate>();
 
         // Loop over Corrected Attitudes value list
-        List<Values> correctedAttitudeValueList = l1B_datastrip.getSatellite_Ancillary_Data_Info().getAttitudes().getCorrected_Attitudes().getValues();
+        List<Values> correctedAttitudeValueList = this.l1bDatastrip.getSatellite_Ancillary_Data_Info().getAttitudes().getCorrected_Attitudes().getValues();
         for (Values values : correctedAttitudeValueList)
         {
             XMLGregorianCalendar gpsTime = values.getGPS_TIME();
@@ -642,7 +650,7 @@ public class DataStripManager
             HashSet<AbsoluteDate> dateSet = new HashSet<AbsoluteDate>();
 
             // Loop over ephemeris value list
-            List<GPS_Point> ephemerisGpsPointList = l1B_datastrip.getSatellite_Ancillary_Data_Info().getEphemeris().getGPS_Points_List().getGPS_Point();
+            List<GPS_Point> ephemerisGpsPointList = this.l1bDatastrip.getSatellite_Ancillary_Data_Info().getEphemeris().getGPS_Points_List().getGPS_Point();
             for (GPS_Point ephemeris : ephemerisGpsPointList)
             {
                 XMLGregorianCalendar gpsTime = ephemeris.getGPS_TIME();
