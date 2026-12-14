@@ -142,7 +142,7 @@ public class Utils {
         verifyDirectLoc(configFilepath, outputRef, threshold, null, expected);
     }
 
-    public static void verifyDirectLoc(String configFilepath, String outputRef, double threshold_coord, Double threshold_alt, boolean expected) throws Sen2VMException, IOException
+    public static void verifyDirectLoc(String configFilepath, String outputRef, double thresholdCoord, Double thresholdAlt, boolean expected) throws Sen2VMException
     {
         Configuration configFile = new Configuration(configFilepath);
         DataStripManager dataStripManager = new DataStripManager(
@@ -151,7 +151,7 @@ public class Utils {
                                                 !configFile.getDeactivateRefining(),
                                                 configFile.getIgnoreInsRawShifts());
         SafeManager sm = new SafeManager(configFile.getL1bProduct(), dataStripManager);
-        verifyDirectLoc(sm, outputRef, threshold_coord, threshold_alt, expected);
+        verifyDirectLoc(sm, outputRef, thresholdCoord, thresholdAlt, expected);
     }
 
     public static void verifyDirectLoc(String l1bInput, String iers, boolean deactRefining, boolean ignoreRawShift, String outputRef, double threshold, boolean expected) throws Sen2VMException
@@ -170,7 +170,7 @@ public class Utils {
         verifyDirectLoc(sm, outputRef, threshold, null, expected);
     }
 
-    public static void verifyDirectLoc(SafeManager sm, String outputRef, double threshold_coord, Double threshold_altitude, boolean expected)
+    public static void verifyDirectLoc(SafeManager sm, String outputRef, double thresholdCoord, Double thresholdAltitude, boolean expected)
     {
         ArrayList<Granule> granules = sm.getGranules();
 
@@ -185,7 +185,7 @@ public class Utils {
                 {
                     int len = grid.toPath().getNameCount();
                     String refGrid = outputRef + File.separator + grid.toPath().subpath(len - 4, len);
-                    result = result && imagesEqualDirect(grid.toString(), refGrid, threshold_coord, threshold_altitude);
+                    result = result && imagesEqualDirect(grid.toString(), refGrid, thresholdCoord, thresholdAltitude);
                 }
             }
         }
@@ -248,7 +248,7 @@ public class Utils {
         }
     }
 
-    public static boolean imagesEqualDirect(String img1Path, String img2Path, double threshold_coord, Double threshold_altitude)
+    public static boolean imagesEqualDirect(String img1Path, String img2Path, double thresholdCoord, Double thresholdAltitude)
     {
         Dataset ds1 = gdal.Open(img1Path, 0);
         Dataset ds2 = gdal.Open(img2Path, 0);
@@ -259,15 +259,15 @@ public class Utils {
             {
 
                 // Set Threshold coord versus Altitude
-                double currentThreshold = threshold_coord;
+                double currentThreshold = thresholdCoord;
 
                 if (b == 3)
                 {
-                    if (threshold_altitude == null)
+                    if (thresholdAltitude == null)
                     {
                         throw new IllegalArgumentException("A second threshold is required for the altitude grid");
                     }
-                    currentThreshold = threshold_altitude;
+                    currentThreshold = thresholdAltitude;
                 }
 
 
