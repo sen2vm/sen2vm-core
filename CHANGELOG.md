@@ -10,6 +10,7 @@
 
 * Fix:
 
+  * Correct grid_overwriting parameter (#103)
   * 
 
 * Feature:
@@ -18,7 +19,7 @@
 
 * Doc:
 
-  * 
+  * Update doc "usage of output grids" with gdal limitation and pdi2saf.py convertor (#57)
 
 ## 2.0.0 (2026-12-10)
 

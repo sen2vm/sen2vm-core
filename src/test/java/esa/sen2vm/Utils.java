@@ -58,8 +58,9 @@ public class Utils {
     }
     private static final Logger LOGGER = Logger.getLogger(Utils.class.getName());
 
-    private static final double THRESHOLD_DIR = 1e-8;
-    private static final double THRESHOLD_INV = 1e-6;
+    public static final double THRESHOLD_DIR_COORD = 1e-8;
+    public static final double THRESHOLD_DIR_ALT = 1e-8;
+    public static final double THRESHOLD_INV = 1e-6;
 
     public static void verifyStepDirectLoc(String configFilepath, int step) throws Sen2VMException
     {
@@ -128,7 +129,7 @@ public class Utils {
 
     public static void verifyDirectLoc(String configFilepath, String outputRef) throws Sen2VMException, IOException
     {
-        verifyDirectLoc(configFilepath, outputRef, THRESHOLD_DIR, true);
+        verifyDirectLoc(configFilepath, outputRef, THRESHOLD_DIR_COORD, THRESHOLD_DIR_ALT, true);
     }
 
     public static void verifyDirectLoc(String configFilepath, String outputRef, double threshold) throws Sen2VMException, IOException
@@ -138,6 +139,11 @@ public class Utils {
 
     public static void verifyDirectLoc(String configFilepath, String outputRef, double threshold, boolean expected) throws Sen2VMException, IOException
     {
+        verifyDirectLoc(configFilepath, outputRef, threshold, null, expected);
+    }
+
+    public static void verifyDirectLoc(String configFilepath, String outputRef, double threshold_coord, Double threshold_alt, boolean expected) throws Sen2VMException, IOException
+    {
         Configuration configFile = new Configuration(configFilepath);
         DataStripManager dataStripManager = new DataStripManager(
                                                 configFile.getDatastripFilePath(),
@@ -145,7 +151,7 @@ public class Utils {
                                                 !configFile.getDeactivateRefining(),
                                                 configFile.getIgnoreInsRawShifts());
         SafeManager sm = new SafeManager(configFile.getL1bProduct(), dataStripManager);
-        verifyDirectLoc(sm, outputRef, threshold, expected);
+        verifyDirectLoc(sm, outputRef, threshold_coord, threshold_alt, expected);
     }
 
     public static void verifyDirectLoc(String l1bInput, String iers, boolean deactRefining, boolean ignoreRawShift, String outputRef, double threshold, boolean expected) throws Sen2VMException
@@ -161,21 +167,30 @@ public class Utils {
 
     public static void verifyDirectLoc(SafeManager sm, String outputRef, double threshold, boolean expected)
     {
+        verifyDirectLoc(sm, outputRef, threshold, null, expected);
+    }
+
+    public static void verifyDirectLoc(SafeManager sm, String outputRef, double threshold_coord, Double threshold_altitude, boolean expected)
+    {
         ArrayList<Granule> granules = sm.getGranules();
 
-        for(int g = 0; g < granules.size(); g++) {
+        boolean result = true;
+        for(int g = 0; g < granules.size(); g++)
+        {
             File[] grids = granules.get(g).getGrids();
 
-            int b = 0;
-            for (File grid : grids) {
-                if (grid != null) {
+            for (File grid : grids)
+            {
+                if (grid != null)
+                {
                     int len = grid.toPath().getNameCount();
                     String refGrid = outputRef + File.separator + grid.toPath().subpath(len - 4, len);
-                    assertEquals(imagesEqualDirect(grid.toString(), refGrid, threshold), expected);
+                    result = result && imagesEqualDirect(grid.toString(), refGrid, threshold_coord, threshold_altitude);
                 }
-                b = b + 1;
             }
         }
+
+        assertEquals(expected, result);
     }
 
     public static void verifyInverseLoc(String configFilepath, String outputRef) throws Sen2VMException, IOException
@@ -233,7 +248,7 @@ public class Utils {
         }
     }
 
-    public static boolean imagesEqualDirect(String img1Path, String img2Path, double threshold)
+    public static boolean imagesEqualDirect(String img1Path, String img2Path, double threshold_coord, Double threshold_altitude)
     {
         Dataset ds1 = gdal.Open(img1Path, 0);
         Dataset ds2 = gdal.Open(img2Path, 0);
@@ -242,6 +257,20 @@ public class Utils {
 
             for(int b = 1; b <= ds1.GetRasterCount(); b++)
             {
+
+                // Set Threshold coord versus Altitude
+                double currentThreshold = threshold_coord;
+
+                if (b == 3)
+                {
+                    if (threshold_altitude == null)
+                    {
+                        throw new IllegalArgumentException("A second threshold is required for the altitude grid");
+                    }
+                    currentThreshold = threshold_altitude;
+                }
+
+
                 Band b1 = ds1.GetRasterBand(b);
                 Band b2 = ds2.GetRasterBand(b);
 
@@ -257,7 +286,7 @@ public class Utils {
                             return false;
                         }
 
-                        if (!(Double.isNaN(data1[c]))  && Math.abs(data1[c] - data2[c]) > threshold) {
+                        if (!(Double.isNaN(data1[c]))  && Math.abs(data1[c] - data2[c]) > currentThreshold) {
                             LOGGER.warning("Error in " + img1Path);
                             String error = String.valueOf(data1[c]) + " - " + String.valueOf(data1[c]) + " = " + String.valueOf(data1[c] - data2[c]);
                             LOGGER.warning("Band "+ String.valueOf(b) + "/ coordinates (" + String.valueOf(r) + "," + String.valueOf(c) + "): " + error);
