@@ -127,7 +127,7 @@ public class Utils {
     }
 
 
-    public static void verifyDirectLoc(String configFilepath, String outputRef) throws Sen2VMException, IOException
+    public static void verifyDirectLoc(String configFilepath, String outputRef) throws Sen2VMException
     {
         verifyDirectLoc(configFilepath, outputRef, THRESHOLD_DIR_COORD, THRESHOLD_DIR_ALT, true);
     }
