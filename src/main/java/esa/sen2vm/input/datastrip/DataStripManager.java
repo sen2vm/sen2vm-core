@@ -470,12 +470,12 @@ public class DataStripManager
      * @param dataStripTimeInfo
      * @param refinedCorrectionsListL1
      */
-    private void readRefinedCorrections(A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo, List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1) throws OrekitException, Sen2VMException
+    private void readRefinedCorrections(A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo, List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B) throws OrekitException, Sen2VMException
     {
         // refining corrections are computed related to compute acquisition center time
         AbsoluteDate acquisitionCenterTime = computeAcquisitionCenter(dataStripTimeInfo);
 
-        if (refinedCorrectionsListL1 == null)
+        if (refinedCorrectionsListL1B == null)
         {
             throw new Sen2VMException("refinedCorrectionsListL1 is null");
         }
@@ -500,7 +500,7 @@ public class DataStripManager
         HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationZ = new HashMap<Sensor, PolynomialFunction>();
         HashMap<Sensor, PolynomialFunction> msiToFocalPlaneHomothety = new HashMap<Sensor, PolynomialFunction>();
 
-        for (https.psd_15_sentinel2_eo_esa_int.dico.pdi_v15.pdgs.dimap.A_REFINED_CORRECTIONS refinedCorrections: refinedCorrectionsListL1)
+        for (https.psd_15_sentinel2_eo_esa_int.dico.pdi_v15.pdgs.dimap.A_REFINED_CORRECTIONS refinedCorrections: refinedCorrectionsListL1B)
         {
             // Spacecraft position
             AN_UNCERTAINTIES_XYZ_TYPE spacecraftPositionUncertainties =  refinedCorrections.getSpacecraft_Position();

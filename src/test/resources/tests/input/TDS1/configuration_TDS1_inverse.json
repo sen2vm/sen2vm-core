@@ -1,7 +1,7 @@
 {
   "l1b_product": "src/test/resources/tests/input/TDS1/L1B_all/",
   "gipp_folder": "src/test/resources/tests/input/TDS1/inputs/GIPP/",
-  "auto_gipp_selection": false,
+  "gipp_version_check": false,
   "dem": {
     "dem_path": "src/test/resources/DEM",
     "has_overlapping_pixels": true
