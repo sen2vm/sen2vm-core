@@ -43,6 +43,10 @@
             "type": "boolean",
             "description": "(optional) Deactivate the refining, if available in the Datastrip Metadata. Default = false, i.e. the refining is kept. true => refining parameters are ignored"
         },
+        "deactivate_ins_raw_shift": {
+            "type": "boolean",
+            "description": "(optional) RAW Products are impacted by an issue creating a shift. To compensate (workaround) those shifts, dedicated GIPP (GIP_PRDLOC) is mandatory for acquisition with DATATAKE_TYPE=INS-RAW. If in future, INS-RAW L1B are corrected, this boolean allows to deactivate the shifts compensation"
+        },
       "export_alt": {
             "type": "boolean",
             "description": "(optional) Export altitude in direct location grid"
