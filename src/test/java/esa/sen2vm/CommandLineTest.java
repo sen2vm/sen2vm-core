@@ -18,13 +18,18 @@ package esa.sen2vm;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.io.InputStream;
+import java.util.logging.Logger;
 
 import org.junit.jupiter.api.Test;
 
 import esa.sen2vm.exception.Sen2VMException;
+import esa.sen2vm.utils.Sen2VMConstants;
+import esa.sen2vm.input.Params;
 
 public class CommandLineTest {
     
@@ -522,6 +527,77 @@ public class CommandLineTest {
                                     9.7e-1,
                                 true);
 
+        });
+    }
+
+    void testMissingSchema()
+    {
+        ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
+
+        try 
+        {
+            ClassLoader mockClassLoader = new ClassLoader(originalClassLoader)
+            {
+                @Override
+                public InputStream getResourceAsStream(String name)
+                {
+                    if (Sen2VMConstants.JSON_SCHEMA_PARAMS.equals(name))
+                    {
+                        return null;
+                    }
+                    return super.getResourceAsStream(name);
+                }
+            };
+
+            Thread.currentThread().setContextClassLoader(mockClassLoader);
+
+            Sen2VMException exception = assertThrows(Sen2VMException.class, () -> {new Params("dummy.json");} );
+            assertEquals("Impossible to find the KSON schema for parameters file: " + Sen2VMConstants.JSON_SCHEMA_PARAMS, exception.getMessage());
+        } finally
+        {
+            Thread.currentThread().setContextClassLoader(originalClassLoader);
+        }
+    }
+
+    void testWrongParamsSchema()
+    {
+        assertDoesNotThrow(() ->
+        {
+            String[] args = {
+                "-c", "src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
+                "-p", "src/test/resources/params_wrong_schema.json",
+            };
+            Sen2VM.main(args);
+        });
+
+
+    }
+
+    void testGridAndCache()
+    {
+        assertDoesNotThrow( () ->
+        {
+            //First reference run
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Ref", "direct");
+            String config = Config.config("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
+                                            outputDir, 600, "direct", false);
+            String[] args = {
+                "-c", config,
+                "-p", "src/test/resources/params.json",
+            };
+            Sen2VM.main(args);
+
+            // Second run should not raise any exception and should be equal to first run
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Run", "direct");
+            String config2 = Config.config("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
+                                            outputDir2, 600, "direct", false);
+            String[] args2 = {
+                "-c", config2,
+                "-p", "src/test/resources/params_grid_and_cache.json",
+            };
+            Sen2VM.main(args2);
+
+            Utils.verifyDirectLoc(config, outputDir2);
         });
     }
 }

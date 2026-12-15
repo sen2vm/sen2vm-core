@@ -1,0 +1,6 @@
+{
+  "detectors": ["08"],
+  "bands": ["B01"],
+  "wrong_filed": "dummy"
+}
+
