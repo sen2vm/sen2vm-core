@@ -1,96 +1,97 @@
 {
-    "type": "object",
-    "properties": {
-        "l1b_product": {
-            "type": "string",
-            "description": "Path to L1B product folder"
-        },
-        "gipp_folder": {
-            "type": "string",
-            "description": "Path to GIPP folder"
-        },
-        "gipp_version_check": {
-            "type": "boolean",
-             "description": "(optional) Check of GIPP version"
-        },
-        "dem": {
-            "type": "object",
-            "properties": {
-              "dem_path": {
-                "type": "string",
-                "description": "Path to DEM folder"
-              },
-              "has_overlapping_pixels": {
-                "type": "boolean",
-                "description": "Does your DEM have overlapping pixels between adhacent tiles. You can open two adjacent DEM tiles in qgis for example to see it visually"
-              }
-            }
-        },
-        "geoid": {
-            "type": "string",
-            "description": "Path to GEOID folder"
-        },
-        "iers": {
-            "type": "string",
-            "description": "(optional) Path to IERS file"
-        },
-        "operation": {
-            "type": "string",
-            "description": "Type of operation available between direct or inverse operation",
-            "enum": ["direct", "inverse"]
-        },
-        "deactivate_available_refining": {
-             "type": "boolean",
-             "description": "(optional) Deactivate the refining, if available in the Datastrip Metadata. Default = false, i.e. the refining is kept. true => refining parameters are ignored"
-         },
-        "export_alt": {
-              "type": "boolean",
-              "description": "(optional) Export altitude in direct location grid"
-          },
-        "steps": {
-            "type": "object",
-            "properties": {
-              "10m_bands": {
-                  "type": "number",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-              },
-              "20m_bands": {
-                  "type": "number",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-              },
-              "60m_bands": {
-                  "type": "number",
-                  "minimum": 0,
-                  "exclusiveMinimum": true
-              }
-            }
-        },
-        "inverse_location_additional_info": {
+  "type": "object",
+  "properties": {
+      "l1b_product": {
+          "type": "string",
+          "description": "Path to L1B product folder"
+      },
+      "gipp_folder": {
+          "type": "string",
+          "description": "Path to GIPP folder"
+      },
+      "gipp_version_check": {
+          "type": "boolean",
+            "description": "(optional) Check of GIPP version"
+      },
+      "dem": {
           "type": "object",
           "properties": {
-            "ul_x": {
-              "type": "number"
+            "dem_path": {
+              "type": "string",
+              "description": "Path to DEM folder"
             },
-            "ul_y": {
-              "type": "number"
-            },
-            "lr_x": {
-              "type": "number"
-            },
-            "lr_y": {
-              "type": "number"
-            },
-            "referential": {
-              "type": "string"
-            },
-            "output_folder": {
-              "type": "string"
+            "has_overlapping_pixels": {
+              "type": "boolean",
+              "description": "Does your DEM have overlapping pixels between adhacent tiles. You can open two adjacent DEM tiles in qgis for example to see it visually"
             }
+          }
+      },
+      "geoid": {
+          "type": "string",
+          "description": "Path to GEOID folder"
+      },
+      "iers": {
+          "type": "string",
+          "description": "(optional) Path to IERS file"
+      },
+      "operation": {
+          "type": "string",
+          "description": "Type of operation available between direct or inverse operation",
+          "enum": ["direct", "inverse"]
+      },
+      "deactivate_available_refining": {
+            "type": "boolean",
+            "description": "(optional) Deactivate the refining, if available in the Datastrip Metadata. Default = false, i.e. the refining is kept. true => refining parameters are ignored"
+        },
+      "export_alt": {
+            "type": "boolean",
+            "description": "(optional) Export altitude in direct location grid"
+        },
+      "steps": {
+          "type": "object",
+          "properties": {
+            "10m_bands": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+            },
+            "20m_bands": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+            },
+            "60m_bands": {
+                "type": "number",
+                "minimum": 0,
+                "exclusiveMinimum": true
+            }
+          }
+      },
+      "inverse_location_additional_info": {
+        "type": "object",
+        "properties": {
+          "ul_x": {
+            "type": "number"
           },
-          "required":["ul_x", "ul_y", "lr_x", "lr_y", "referential", "output_folder"]
-        }
-    },
-    "required": ["l1b_product", "gipp_folder", "dem", "geoid", "operation", "steps"]
+          "ul_y": {
+            "type": "number"
+          },
+          "lr_x": {
+            "type": "number"
+          },
+          "lr_y": {
+            "type": "number"
+          },
+          "referential": {
+            "type": "string"
+          },
+          "output_folder": {
+            "type": "string"
+          }
+        },
+        "required":["ul_x", "ul_y", "lr_x", "lr_y", "referential", "output_folder"]
+      }
+  },
+  "required": ["l1b_product", "gipp_folder", "dem", "geoid", "operation", "steps"],
+  "additionalProperties": false
 }

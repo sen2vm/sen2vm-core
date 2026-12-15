@@ -1,6 +1,6 @@
 {
   "detectors": ["08"],
   "bands": ["B01"],
-  "wrong_filed": "dummy"
+  "nb_cache_size": 0
 }
 

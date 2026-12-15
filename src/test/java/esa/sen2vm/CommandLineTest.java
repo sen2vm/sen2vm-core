@@ -561,7 +561,7 @@ public class CommandLineTest {
             Thread.currentThread().setContextClassLoader(mockClassLoader);
 
             Sen2VMException exception = assertThrows(Sen2VMException.class, () -> {new Params("dummy.json");} );
-            assertEquals("Impossible to find the KSON schema for parameters file: " + Sen2VMConstants.JSON_SCHEMA_PARAMS, exception.getMessage());
+            assertEquals("Impossible to find the JSON schema for parameters file: " + Sen2VMConstants.JSON_SCHEMA_PARAMS, exception.getMessage());
         } finally
         {
             Thread.currentThread().setContextClassLoader(originalClassLoader);
@@ -571,7 +571,7 @@ public class CommandLineTest {
     @Test
     void testWrongParamsSchema()
     {
-        assertDoesNotThrow(() ->
+        Sen2VMException exception = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
                 "-c", "src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
@@ -580,7 +580,7 @@ public class CommandLineTest {
             Sen2VM.main(args);
         });
 
-
+        assertTrue(exception.getMessage().contains("Validation schema has failed for:"));
     }
 
     @Test
