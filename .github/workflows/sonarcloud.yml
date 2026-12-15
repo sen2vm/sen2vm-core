@@ -90,7 +90,7 @@ jobs:
             -Dsonar.organization=sen2vm \
             -Dsonar.coverage.exclusions=**/generated/** \
             -Dsonar.qualitygate.wait=true \
-            -Dsonar.qualitygate.teimout=300
+            -Dsonar.qualitygate.timeout=300
 
       - name: OWASP Dependency Check (Java 21)
         shell: bash
