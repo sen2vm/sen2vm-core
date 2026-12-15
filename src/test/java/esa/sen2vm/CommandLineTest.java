@@ -22,11 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
-
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +38,7 @@ import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
 import esa.sen2vm.input.Params;
 import esa.sen2vm.input.datastrip.DataStripManager;
+import esa.sen2vm.input.datastrip.Datastrip;
 
 public class CommandLineTest {
     
@@ -680,5 +682,73 @@ public class CommandLineTest {
         // Verify no file was created outside of target
         assertFalse(Files.exists(tempDir.resolve("evil.txt")));
     }
+
+    private static class TestableDatastripManager extends DataStripManager
+    {
+        public TestableDatastripManager(String dsFilePath, String iersFilePath,
+                            Boolean activateAvailableRefining, Boolean deactivateRawShift) throws Sen2VMException
+        {
+            super(dsFilePath, iersFilePath, activateAvailableRefining,  deactivateRawShift);
+        }
+
+        public void initializeOrekitDataForTest(Path path, URI uri) throws IOException
+        {
+            super.initializeOrekitData(path, uri);
+        }        
+    }
+
+    @Test
+    void testInitializeOrekitDataExistingDirectory(@TempDir Path tempDir) throws IOException
+    {
+        Path orekitDataPath = tempDir.resolve("orekit-data");
+
+        Files.createDirectories(orekitDataPath);
+
+        TestableDatastripManager manager = assertDoesNotThrow(
+            () -> new TestableDatastripManager(
+                "src/test/resources/tests/input/TDS1/L1B_all/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
+                 "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                 true,
+                 false));
+
+        assertDoesNotThrow(() -> manager.initializeOrekitDataForTest(
+                                                    orekitDataPath,
+                                                    URI.create("file:///nonexistatn.jar"))
+        );
+        
+        assertTrue(Files.isDirectory(orekitDataPath));
+    }
+
+    @Test
+    void testInitializeOrekitDataMissingDirectory(@TempDir Path tempDir) throws IOException
+    {
+        Path jarPath = tempDir.resolve("test.jar");
+        Path orekitDataPath = tempDir.resolve("orekit-data");
+
+        try (JarOutputStream jos = new JarOutputStream(
+            Files.newOutputStream(jarPath)
+        ))
+        {
+            JarEntry entry = new JarEntry(Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR + "test.txt");
+
+            jos.putNextEntry(entry);
+            jos.write("test".getBytes(StandardCharsets.UTF_8));
+            jos.closeEntry();
+        }
+
+        assertFalse(Files.exists(orekitDataPath));
+
+        TestableDatastripManager manager = assertDoesNotThrow(
+            () -> new TestableDatastripManager(
+                "src/test/resources/tests/input/TDS1/L1B_all/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
+                 "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                 true,
+                 false));
+
+        assertDoesNotThrow( () -> manager.initializeOrekitDataForTest(orekitDataPath, jarPath.toUri()));
+
+        assertTrue(Files.exists(orekitDataPath.resolve("test.txt")));
+    }
+
 
 }

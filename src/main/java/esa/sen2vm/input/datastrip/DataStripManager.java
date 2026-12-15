@@ -285,6 +285,8 @@ public class DataStripManager
                 .getProtectionDomain()
                 .getCodeSource()
                 .getLocation();
+
+
             Path basePath = Paths.get(jarUrl.getPath());
             Path parentPath = basePath.getParent();
             Path targetPath = parentPath.resolve(Sen2VMConstants.OREKIT_DATA_DIR);
@@ -293,12 +295,7 @@ public class DataStripManager
                 orekitDataPath=targetPath;
             }//otherwise is test case use src/main/resource
             // check orekit data dir exist, otherwise it will extracted from jar
-            if(!Files.isDirectory(orekitDataPath))
-            {
-                // extract orekit-data from jar and save in  Sen2VMConstants.OREKIT_DATA_DIR_SAVE
-                extractDirectoryFromJar(jarUrl.toURI(),Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR,orekitDataPath.toString());
-                LOGGER.log(Level.INFO,"Initializing: copy of the Orekit-data: {0}", orekitDataPath);
-            }
+            initializeOrekitData(orekitDataPath,jarUrl.toURI());
             LOGGER.log(Level.INFO,"Orekit-data: {0}", orekitDataPath);
             initOrekitRessources(orekitDataPath.toString(), iersFilePath, this.l1bDatastrip.getGeneral_Info().getDatastrip_Time_Info());
 
@@ -331,6 +328,15 @@ public class DataStripManager
             throw new Sen2VMException(e);
         } catch(IOException | OrekitException | SXGeoException | URISyntaxException e) {
             throw new Sen2VMException(e);
+        }
+    }
+
+    protected void initializeOrekitData(Path orekitDataPath, URI jarUri) throws IOException
+    {
+        if(!Files.isDirectory(orekitDataPath))
+        {
+            extractDirectoryFromJar(jarUri,Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR,orekitDataPath.toString());
+            LOGGER.log(Level.INFO,"Initializing: copy of the Orekit-data: {0}", orekitDataPath);
         }
     }
 
