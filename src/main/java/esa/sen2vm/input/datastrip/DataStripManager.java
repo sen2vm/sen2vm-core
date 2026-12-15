@@ -215,7 +215,6 @@ public class DataStripManager
                    .forEach(entry -> {
                         Path  outPath = targetPath.resolve(
                             entry.getName().substring(sourceDir.length())
-
                         ).normalize();
 
                         // Prevent Zip Slip
@@ -226,8 +225,8 @@ public class DataStripManager
 
                         try
                         {
-                            File outFile = new File(targetDir, entry.getName().substring(sourceDir.length()));
-                            outFile.getParentFile().mkdirs();
+                            File outFile = outPath.toFile();
+                            Files.createDirectories(outPath.getParent());
                             try (InputStream is = jarFile.getInputStream(entry)) {
                                 Files.copy(is, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
                             }

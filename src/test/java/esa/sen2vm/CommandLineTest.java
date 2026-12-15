@@ -19,17 +19,25 @@ package esa.sen2vm;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+
 
 import java.io.File;
 import java.io.InputStream;
-import java.util.logging.Logger;
-
-import org.junit.jupiter.api.Test;
+import java.io.UncheckedIOException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.jar.JarEntry;
+import java.util.jar.JarOutputStream;
 
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
 import esa.sen2vm.input.Params;
+import esa.sen2vm.input.datastrip.DataStripManager;;
 
 public class CommandLineTest {
     
@@ -530,6 +538,7 @@ public class CommandLineTest {
         });
     }
 
+    @Test
     void testMissingSchema()
     {
         ClassLoader originalClassLoader = Thread.currentThread().getContextClassLoader();
@@ -559,6 +568,7 @@ public class CommandLineTest {
         }
     }
 
+    @Test
     void testWrongParamsSchema()
     {
         assertDoesNotThrow(() ->
@@ -573,6 +583,7 @@ public class CommandLineTest {
 
     }
 
+    @Test
     void testGridAndCache()
     {
         assertDoesNotThrow( () ->
@@ -600,4 +611,60 @@ public class CommandLineTest {
             Utils.verifyDirectLoc(config, outputDir2);
         });
     }
+
+    @Test
+    void testExtractDirectoryFromJar() throws IOException
+    {
+        Path tempDir = Files.createTempDirectory("sen2vm-test");
+        Path jarPath = tempDir.resolve("test.jar");
+        Path targetDir = tempDir.resolve("output");
+
+        // Create test JAR
+        try (JarOutputStream jos = new JarOutputStream(Files.newOutputStream(jarPath)))
+        {
+            JarEntry entry = new JarEntry("orekit-data/test.txt");
+            jos.putNextEntry(entry);
+            jos.write("Test content".getBytes(StandardCharsets.UTF_8));
+            jos.closeEntry();
+        }
+
+        // Extract
+        DataStripManager.extractDirectoryFromJar(jarPath.toUri(),
+        "orekit-data/" , targetDir.toString());
+
+        // Verify
+        Path extractedFile = targetDir.resolve("test.txt");
+
+        assertTrue(Files.exists(extractedFile));
+        assertEquals("Test content",
+            new String(Files.readAllBytes(extractedFile), StandardCharsets.UTF_8)
+        );
+    }
+
+    @Test
+    void testExtractDirectoryFromJarZipSlip() throws IOException
+    {
+        Path tempDir = Files.createTempDirectory("sen2vm-test");
+        Path jarPath = tempDir.resolve("malicious.jar");
+        Path targetDir = tempDir.resolve("output");
+
+        // Create malicious JAR
+        try (JarOutputStream jos = new JarOutputStream(Files.newOutputStream(jarPath)))
+        {
+            JarEntry entry = new JarEntry("orekit-data/../../evil.txt");
+            jos.putNextEntry(entry);
+            jos.write("Malicious content".getBytes(StandardCharsets.UTF_8));
+            jos.closeEntry();
+        }
+
+        // Verify extraction is rejected
+        assertThrows(IOException.class,
+            ()  -> DataStripManager.extractDirectoryFromJar(jarPath.toUri(),
+        "orekit-data" , targetDir.toString())
+        );
+
+        // Verify no file was created outside of target
+        assertFalse(Files.exists(tempDir.resolve("evil.txt")));
+    }
+
 }
