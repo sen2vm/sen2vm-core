@@ -119,7 +119,6 @@ public class GenericDemFileManager extends SrtmFileManager
                     }
                 }
             }
-            stream.close();
         }
         catch(IOException e)
         {

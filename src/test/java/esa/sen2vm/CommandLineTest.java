@@ -26,7 +26,6 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -37,7 +36,7 @@ import java.util.jar.JarOutputStream;
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
 import esa.sen2vm.input.Params;
-import esa.sen2vm.input.datastrip.DataStripManager;;
+import esa.sen2vm.input.datastrip.DataStripManager;
 
 public class CommandLineTest {
     

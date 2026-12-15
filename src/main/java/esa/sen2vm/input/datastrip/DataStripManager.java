@@ -466,17 +466,20 @@ public class DataStripManager
     }
 
     /**
-     * Fill
-     * @param dataStripTimeInfo
-     * @param refinedCorrectionsListL1
+     * Fill refined corrections.
+     *
+     * @param dataStripTimeInfo Datastrip time information
+     * @param refinedCorrectionsListL1B Refined corrections
      */
-    private void readRefinedCorrections(A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo, List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B) throws OrekitException, Sen2VMException
-    {
-        // refining corrections are computed related to compute acquisition center time
+    private void readRefinedCorrections(
+            A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo,
+            List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B)
+            throws OrekitException, Sen2VMException {
+
+        // Refining corrections are computed relative to acquisition center time
         AbsoluteDate acquisitionCenterTime = computeAcquisitionCenter(dataStripTimeInfo);
 
-        if (refinedCorrectionsListL1B == null)
-        {
+        if (refinedCorrectionsListL1B == null) {
             throw new Sen2VMException("refinedCorrectionsListL1 is null");
         }
 
@@ -495,96 +498,174 @@ public class DataStripManager
         A_POLYNOMIAL_MODEL spacecraftToMSIhomothetyZ = null;
 
         // Init of the polynomial functions for each correction
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationX = new HashMap<Sensor, PolynomialFunction>();
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationY = new HashMap<Sensor, PolynomialFunction>();
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationZ = new HashMap<Sensor, PolynomialFunction>();
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneHomothety = new HashMap<Sensor, PolynomialFunction>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationX = new HashMap<>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationY = new HashMap<>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationZ = new HashMap<>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneHomothety = new HashMap<>();
 
-        for (https.psd_15_sentinel2_eo_esa_int.dico.pdi_v15.pdgs.dimap.A_REFINED_CORRECTIONS refinedCorrections: refinedCorrectionsListL1B)
-        {
+        for (A_REFINED_CORRECTIONS refinedCorrections : refinedCorrectionsListL1B) {
+
             // Spacecraft position
-            AN_UNCERTAINTIES_XYZ_TYPE spacecraftPositionUncertainties =  refinedCorrections.getSpacecraft_Position();
-            // Spacecraft/Piloting to MSI transformation
-            A_ROTATION_TRANSLATION_HOMOTHETY_UNCERTAINTIES_TYPE_LOWER_CASE msiStateUncertainties = refinedCorrections.getMSI_State();
-            // MSI to Focal plane transformation
-            List<A_REFINED_CORRECTIONS.Focal_Plane_State> focalPlaneStateUncertaintiesList = refinedCorrections.getFocal_Plane_State();
+            AN_UNCERTAINTIES_XYZ_TYPE spacecraftPositionUncertainties =
+                    refinedCorrections.getSpacecraft_Position();
 
-            if (spacecraftPositionUncertainties != null)
-            {
-                // Spacecraft position (expressed in meters) in the local spacecraft reference frame (EVG Euclidium state)
-                // Init of the polynomial functions for each correction
+            // Spacecraft/Piloting to MSI transformation
+            A_ROTATION_TRANSLATION_HOMOTHETY_UNCERTAINTIES_TYPE_LOWER_CASE msiStateUncertainties =
+                    refinedCorrections.getMSI_State();
+
+            // Spacecraft position (expressed in meters)
+            if (spacecraftPositionUncertainties != null) {
                 ephemerisXpolynom = spacecraftPositionUncertainties.getX();
                 ephemerisYpolynom = spacecraftPositionUncertainties.getY();
                 ephemerisZpolynom = spacecraftPositionUncertainties.getZ();
             }
 
             // Spacecraft/Piloting to MSI transformation
-            if (msiStateUncertainties != null)
-            {
-                // Init of the polynomial functions for each correction
-                AN_UNCERTAINTIES_XYZ_TYPE spaceCraftToMSIRotation = msiStateUncertainties.getRotation();
-                // rotation parts
+            if (msiStateUncertainties != null) {
+
+                AN_UNCERTAINTIES_XYZ_TYPE spaceCraftToMSIRotation =
+                        msiStateUncertainties.getRotation();
+
+                // Rotation parts
                 spacecraftToMSIRotationX = spaceCraftToMSIRotation.getX();
                 spacecraftToMSIRotationY = spaceCraftToMSIRotation.getY();
                 spacecraftToMSIRotationZ = spaceCraftToMSIRotation.getZ();
 
-                // homothety part on Z axis only
-                if (msiStateUncertainties.getHomothety() != null)
-                {
-                  spacecraftToMSIhomothetyZ = msiStateUncertainties.getHomothety().getZ();
+                // Homothety part on Z axis only
+                if (msiStateUncertainties.getHomothety() != null) {
+                    spacecraftToMSIhomothetyZ =
+                            msiStateUncertainties.getHomothety().getZ();
                 }
             }
 
-            // MSI to Focal plane transformation
-            if (focalPlaneStateUncertaintiesList != null)
-            {
-                for (https.psd_15_sentinel2_eo_esa_int.dico.pdi_v15.pdgs.dimap.A_REFINED_CORRECTIONS.Focal_Plane_State focalPlaneStateUncertainties : focalPlaneStateUncertaintiesList)
-                {
-                    if (focalPlaneStateUncertainties != null)
-                    {
-                        String focalPlaneName = focalPlaneStateUncertainties.getFocalPlaneId().value();
-                        Sensor sensor = new Sensor(focalPlaneName, null, null, 0.0, null, null, null);
-
-                        // rotation parts
-                        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneRotationXYZ = focalPlaneStateUncertainties.getRotation();
-
-                        // Check if the node exist (different from null)
-                        if (msiToFocalPlaneRotationXYZ != null)
-                        {
-                            msiToFocalPlaneRotationX.put(sensor, createAnglePolynomialFunction(msiToFocalPlaneRotationXYZ.getX(),refiningFocalPlaneStateAngleSigns[0]));
-                            msiToFocalPlaneRotationY.put(sensor, createAnglePolynomialFunction(msiToFocalPlaneRotationXYZ.getY(),refiningFocalPlaneStateAngleSigns[1]));
-                            msiToFocalPlaneRotationZ.put(sensor, createAnglePolynomialFunction(msiToFocalPlaneRotationXYZ.getZ(),refiningFocalPlaneStateAngleSigns[2]));
-                        }
-
-                        // homothety part
-                        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneHomothetyXYZ = focalPlaneStateUncertainties.getHomothety();
-
-                        if (msiToFocalPlaneHomothetyXYZ != null)
-                        {
-                            // Only Z axis homothety
-                            PolynomialFunction msiToFocalPlaneHomothetyZ = createPolynomialFunction(focalPlaneStateUncertainties.getHomothety().getZ());
-                            if (msiToFocalPlaneHomothetyZ != null)
-                            {
-                                msiToFocalPlaneHomothety.put(sensor, msiToFocalPlaneHomothetyZ);
-                            }
-                        }
-                    }
-                }
-            }
+            // MSI to Focal Plane transformation
+            readFocalPlaneCorrections(
+                    refinedCorrections.getFocal_Plane_State(),
+                    refiningFocalPlaneStateAngleSigns,
+                    msiToFocalPlaneRotationX,
+                    msiToFocalPlaneRotationY,
+                    msiToFocalPlaneRotationZ,
+                    msiToFocalPlaneHomothety);
         }
 
-        refiningInfo = new RefiningInfo(true, acquisitionCenterTime,
-            createPolynomialFunction(ephemerisXpolynom),
-            createPolynomialFunction(ephemerisYpolynom),
-            createPolynomialFunction(ephemerisZpolynom),
-            createAnglePolynomialFunction(spacecraftToMSIRotationX,refiningMSIstateAnglesSigns[0]),
-            createAnglePolynomialFunction(spacecraftToMSIRotationY,refiningMSIstateAnglesSigns[1]),
-            createAnglePolynomialFunction(spacecraftToMSIRotationZ,refiningMSIstateAnglesSigns[2]),
-            createPolynomialFunction(spacecraftToMSIhomothetyZ),
-            msiToFocalPlaneRotationX,
-            msiToFocalPlaneRotationY,
-            msiToFocalPlaneRotationZ,
-            msiToFocalPlaneHomothety);
+        refiningInfo = new RefiningInfo(
+                true,
+                acquisitionCenterTime,
+                createPolynomialFunction(ephemerisXpolynom),
+                createPolynomialFunction(ephemerisYpolynom),
+                createPolynomialFunction(ephemerisZpolynom),
+                createAnglePolynomialFunction(
+                        spacecraftToMSIRotationX, refiningMSIstateAnglesSigns[0]),
+                createAnglePolynomialFunction(
+                        spacecraftToMSIRotationY, refiningMSIstateAnglesSigns[1]),
+                createAnglePolynomialFunction(
+                        spacecraftToMSIRotationZ, refiningMSIstateAnglesSigns[2]),
+                createPolynomialFunction(spacecraftToMSIhomothetyZ),
+                msiToFocalPlaneRotationX,
+                msiToFocalPlaneRotationY,
+                msiToFocalPlaneRotationZ,
+                msiToFocalPlaneHomothety);
+    }
+
+    /**
+     * Read MSI to Focal Plane transformation corrections.
+     *
+     * @param focalPlaneStateUncertaintiesList Focal plane states
+     * @param angleSigns Rotation angle signs
+     * @param rotationX Rotation X corrections
+     * @param rotationY Rotation Y corrections
+     * @param rotationZ Rotation Z corrections
+     * @param homothety Homothety corrections
+     */
+    private void readFocalPlaneCorrections(
+            List<A_REFINED_CORRECTIONS.Focal_Plane_State> focalPlaneStateUncertaintiesList,
+            int[] angleSigns,
+            HashMap<Sensor, PolynomialFunction> rotationX,
+            HashMap<Sensor, PolynomialFunction> rotationY,
+            HashMap<Sensor, PolynomialFunction> rotationZ,
+            HashMap<Sensor, PolynomialFunction> homothety) {
+
+        if (focalPlaneStateUncertaintiesList == null) {
+            return;
+        }
+
+        for (A_REFINED_CORRECTIONS.Focal_Plane_State focalPlaneStateUncertainties
+                : focalPlaneStateUncertaintiesList) {
+
+            if (focalPlaneStateUncertainties != null) {
+                readFocalPlaneCorrection(
+                        focalPlaneStateUncertainties,
+                        angleSigns,
+                        rotationX,
+                        rotationY,
+                        rotationZ,
+                        homothety);
+            }
+        }
+    }
+
+    /**
+     * Read corrections for a single focal plane.
+     *
+     * @param focalPlaneStateUncertainties Focal plane state
+     * @param angleSigns Rotation angle signs
+     * @param rotationX Rotation X corrections
+     * @param rotationY Rotation Y corrections
+     * @param rotationZ Rotation Z corrections
+     * @param homothety Homothety corrections
+     */
+    private void readFocalPlaneCorrection(
+            A_REFINED_CORRECTIONS.Focal_Plane_State focalPlaneStateUncertainties,
+            int[] angleSigns,
+            HashMap<Sensor, PolynomialFunction> rotationX,
+            HashMap<Sensor, PolynomialFunction> rotationY,
+            HashMap<Sensor, PolynomialFunction> rotationZ,
+            HashMap<Sensor, PolynomialFunction> homothety) {
+
+        String focalPlaneName = focalPlaneStateUncertainties.getFocalPlaneId().value();
+
+        Sensor sensor = new Sensor(
+                focalPlaneName, null, null, 0.0, null, null, null);
+
+        // Rotation parts
+        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneRotationXYZ =
+                focalPlaneStateUncertainties.getRotation();
+
+        if (msiToFocalPlaneRotationXYZ != null) {
+
+            rotationX.put(
+                    sensor,
+                    createAnglePolynomialFunction(
+                            msiToFocalPlaneRotationXYZ.getX(),
+                            angleSigns[0]));
+
+            rotationY.put(
+                    sensor,
+                    createAnglePolynomialFunction(
+                            msiToFocalPlaneRotationXYZ.getY(),
+                            angleSigns[1]));
+
+            rotationZ.put(
+                    sensor,
+                    createAnglePolynomialFunction(
+                            msiToFocalPlaneRotationXYZ.getZ(),
+                            angleSigns[2]));
+        }
+
+        // Homothety part
+        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneHomothetyXYZ =
+                focalPlaneStateUncertainties.getHomothety();
+
+        if (msiToFocalPlaneHomothetyXYZ != null) {
+
+            // Only Z axis homothety
+            PolynomialFunction msiToFocalPlaneHomothetyZ =
+                    createPolynomialFunction(msiToFocalPlaneHomothetyXYZ.getZ());
+
+            if (msiToFocalPlaneHomothetyZ != null) {
+                homothety.put(sensor, msiToFocalPlaneHomothetyZ);
+            }
+        }
     }
 
     /**
