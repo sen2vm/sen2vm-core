@@ -74,7 +74,7 @@ Each parameter description can be found in the table below:
 | ----------- | :------: | :-----------: |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------:|
 | l1b_product | string   | **Mandatory** |                                                                     Path to L1B_PRODUCT folder, where L1B_Product format is in SAFE format (described in §[L1B Product](#21-l1b-product), including DATASTRIP + GRANULE)                                                                      |
 | gipp_folder | string   | **Mandatory** |                                                                    Path to a folder containing at least the 3 types of GIPP required by Sen2VM (other will be ignored). For more information, refer to §[GIPP](#22-gipp).                                                                     |
-| auto_gipp_selection  | boolean  | Optional      |                                                                                                If true (default), the GIPPs are selected automaticaly from the datastrip metadata and an untar extraction is performed if necessary. Otherwise, the GIPPs must have a single, non-multiple version. This option is mainly intended for experimental use to test custom GIPP values (see GIPP section § [GIPP](#22-gipp)</mark>)      |
+| gipp_version_check  | boolean  | Optional      |                                                                                                If true (default), the GIPPs are selected automaticaly from the datastrip metadata and an untar extraction is performed if necessary. Otherwise, the GIPPs must have a single, non-multiple version. This option is mainly intended for experimental use to test custom GIPP values (see GIPP section § [GIPP](#22-gipp)</mark>)      |
 |dem          | Section  | **Mandatory** |                                                                                                    |
 | - dem: "dem_path" | string   | **Mandatory** |                                                                                                    Path to the FOLDER containing a DEM in the right format (cf §[Altitude/DEM](#231-dem)).                                                                                                    |
 | - dem: "has_overlapping_pixels" | boolean   | **Mandatory** |                                                                                                    Does your DEM have overlapping pixels between adhacent tiles. You can open two adjacent DEM tiles in qgis for example to see it visually                                                                                                    |
@@ -166,7 +166,7 @@ GIPP are configuration files used in operation to:
 
 By nature, GIPP are versionnable. It is important to process with the version used to generate the L1B product.
 > [!WARNING]
-> **A check is implemented** to verify that the version used is the same than the one listed in the Datastrip metadata (**check on the name**). This check can be deactivated through "auto_gipp_selection" parameter. **This parameter is optional, and by default, its value is set to true.**.
+> **A check is implemented** to verify that the version used is the same than the one listed in the Datastrip metadata (**check on the name**). This check can be deactivated through "gipp_version_check" parameter. **This parameter is optional, and by default, its value is set to true.**.
 
 The versions of the GIPP used in operation are listed in the L1B Datastrip Metadata of the L1B product (see §[2.1 L1B Product](#21-l1b-product)), in the tag _Level-1B_DataStrip_ID/Auxiliary_Data_Info/GIPP_LIST_, as illustrated below:
 
@@ -175,7 +175,7 @@ The versions of the GIPP used in operation are listed in the L1B Datastrip Metad
 > [!CAUTION]
 > Please note that the GIPP are not directly available in L1B products; they must be downloaded beforehand by users on  [this dedicated repository](https://github.com/sen2vm/sen2vm-gipp-database).
 
-The auto_gipp_selection option enables the automatic retrieval of GIPP files from the Datastrip GIPP list, and using a GIPP version check function.
+The gipp_version_check option enables the automatic retrieval of GIPP files from the Datastrip GIPP list, and using a GIPP version check function.
 The GIPP folder does not require a specific structure; the system searches through all subdirectories and selects the first valid GIPP instance according to the listed name.
 
 If only .tar or .tar.gz archives of the GIPPs are available, the archives are extracted.

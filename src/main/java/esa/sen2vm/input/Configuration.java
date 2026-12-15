@@ -223,9 +223,9 @@ public class Configuration extends InputFileManager
             this.exportAlt = jsonObject.getBoolean("export_alt");
 
             // Optional parameters
-            if (jsonObject.has("auto_gipp_selection"))
+            if (jsonObject.has("gipp_version_check"))
             {
-                this.gippVersionCheck = jsonObject.getBoolean("auto_gipp_selection");
+                this.gippVersionCheck = jsonObject.getBoolean("gipp_version_check");
             }
             if (jsonObject.has("iers"))
             {
