@@ -583,6 +583,21 @@ public class CommandLineTest {
     }
 
     @Test
+    void testMissingInverseLoc()
+    {
+        Sen2VMException exception = assertThrows(Sen2VMException.class, () ->
+        {
+            String[] args = {
+                "-c", "src/test/resources/configuration_missing_inverse.json",
+                "-p", "src/test/resources/params.json",
+            };
+            Sen2VM.main(args);
+        });
+
+        assertEquals("Error inverse_location_additional_info parameter initialization is required when using inverse operation", exception.getMessage());
+    }
+
+    @Test
     void testGridAndCache()
     {
         assertDoesNotThrow( () ->
