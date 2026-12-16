@@ -115,17 +115,17 @@ jobs:
           TAG_NAME="${GITHUB_REF_NAME}"
 
           if [[ ! "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$  ]]; then
-            echo "Invalid release tag: $TAG_NAME"
+            echo "Invalid release tag: $TAG_NAME" >&2
             exit 0
           fi
 
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            echo "Release already exixsts."
+            echo "Release already exists."
             exit 0
           fi
 
           gh release create "$TAG_NAME" \
-            release-artifacts/*.jar \
+            release-artifacts/*-jar-with-dependencies.jar \
             --title "Sen2VM ${TAG_NAME}" \
             --generate-notes \
             --verify-tag
