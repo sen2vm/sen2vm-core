@@ -155,7 +155,7 @@ jobs:
             exit 1
           fi
 
-          echo "CHANGELOG successful generated for $TAG_NAME"
+          echo "Release notes successfully generated for $TAG_NAME"
       - name: Deploy
         run: |
           TAG_NAME=${GITHUB_REF##*/}
