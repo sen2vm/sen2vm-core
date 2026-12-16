@@ -10,8 +10,27 @@
 
 * Fix:
 
-  * Correct grid_overwriting parameter (#103)
+  *  
+
+* Feature:
+
   * 
+  
+* Doc:
+
+  * 
+
+## 2.0.1 (2026-12-16)
+
+### Main feature
+
+ * Correct grid_overwriting parameter and clean all other parameters
+
+### Updates
+
+* Fix:
+
+  * Correct grid_overwriting parameter (#103)
 
 * Feature:
 
