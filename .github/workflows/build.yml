@@ -43,6 +43,7 @@ jobs:
               --ExecutePreprocessor.timeout=1800
           done
   deploy-version:
+    needs: test-notebooks
     if: startsWith(github.ref, 'refs/tags/')
     name: Deploy
     runs-on: ubuntu-latest
@@ -90,7 +91,7 @@ jobs:
   github-release:
     name: Publish GitHub Release
     needs: deploy-version
-    if: startsWith(github.ref, 'refs/tags')
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
 
     permissions:
@@ -111,9 +112,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          TAG_NAME="£{GITHUB_REF_NAME}"
+          TAG_NAME="${GITHUB_REF_NAME}"
 
-          if [[ ! "$TAG_NAME" =~ ~[0-9]+\.[0-9]+\.[0-9]+$  ]]; then
+          if [[ ! "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$  ]]; then
             echo "Invalid release tag: $TAG_NAME"
             exit 0
           fi
@@ -124,7 +125,7 @@ jobs:
           fi
 
           gh release create "$TAG_NAME" \
-            release-artifactes/*.jar \
+            release-artifacts/*.jar \
             --title "Sen2VM ${TAG_NAME}" \
             --generate-notes \
             --verify-tag
