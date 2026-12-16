@@ -75,7 +75,56 @@ jobs:
                 -Dmaven.repository.target=${{ github.repository }}
           else
             echo "Tag '$TAG_NAME' does not follow SemVer format. No artifact released."
+            exit 1
           fi
         env:
           MAVEN_USERNAME: ${{ secrets.actor }}
           MAVEN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload release JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sen2vm-release-jar
+          path: target/*.jar
+          if-no-files-found: error
+  github-release:
+    name: Publish GitHub Release
+    needs: deploy-version
+    if: startsWith(github.ref, 'refs/tags')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: sen2vm-release-jar
+          path: release-artifacts
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TAG_NAME="£{GITHUB_REF_NAME}"
+
+          if [[ ! "$TAG_NAME" =~ ~[0-9]+\.[0-9]+\.[0-9]+$  ]]; then
+            echo "Invalid release tag: $TAG_NAME"
+            exit 0
+          fi
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release already exixsts."
+            exit 0
+          fi
+
+          gh release create "$TAG_NAME" \
+            release-artifactes/*.jar \
+            --title "Sen2VM ${TAG_NAME}" \
+            --generate-notes \
+            --verify-tag

@@ -14,7 +14,7 @@
 
 * Feature:
 
-  * 
+  * Automatically upload a release when tag is created (#36)
   
 * Doc:
 
