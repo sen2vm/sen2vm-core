@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,16 +31,18 @@ import java.io.InputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
+import javax.xml.bind.JAXBException;
+
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
 import esa.sen2vm.input.Params;
 import esa.sen2vm.input.datastrip.DataStripManager;
-import esa.sen2vm.input.datastrip.Datastrip;
 
 public class CommandLineTest {
     
@@ -683,6 +687,83 @@ public class CommandLineTest {
         assertFalse(Files.exists(tempDir.resolve("evil.txt")));
     }
 
+    @Test
+    void testExtractDirectoryFromJarIOException(@TempDir Path tempDir) throws IOException
+    {
+        // Create a valid JAR
+        Path jarPath = tempDir.resolve("test.jar");
+        try (JarOutputStream jos = new JarOutputStream(Files.newOutputStream(jarPath)))
+        {
+            JarEntry entry = new JarEntry("orekit-data/test.txt");
+
+            jos.putNextEntry(entry);
+            jos.write("Test content".getBytes(StandardCharsets.UTF_8));
+            jos.closeEntry();
+        }
+
+        // Create a file where a directory is expected
+        Path targetDir = tempDir.resolve("output");
+        Files.write(targetDir, "blocking file".getBytes(StandardCharsets.UTF_8));
+
+        // Extraction should fail
+        IOException exception = assertThrows(
+            IOException.class,
+            () ->  DataStripManager.extractDirectoryFromJar(
+                jarPath.toUri(),
+                "orekit-data/",
+                targetDir.toString()
+            ));
+        assertInstanceOf(FileAlreadyExistsException.class, exception);
+    }
+
+    @Test
+    void testLoadFileinvalidXML(@TempDir Path tempDir) throws IOException
+    {
+        Path invalidXML = tempDir.resolve("invalide.xml");
+
+        Files.write(invalidXML, "This is not XML".getBytes(StandardCharsets.UTF_8));
+
+        TestableDatastripManager manager = assertDoesNotThrow(
+            () -> new TestableDatastripManager(
+                "src/test/resources/tests/input/TDS1/L1B_all/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
+                 "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                 true,
+                 false));
+
+        Sen2VMException exception = assertThrows(
+            Sen2VMException.class,
+             () -> manager.loadFile(
+                invalidXML.toString(),
+            "",
+        false));
+
+        assertTrue(exception.getCause() instanceof JAXBException);
+    }
+
+    @Test
+    void testInitOrekitRessourcesMissingDirectory(@TempDir Path tempDir) throws Sen2VMException
+    {
+        Path missingDir = tempDir.resolve("nonexistant-orekit-data");
+
+        assertFalse(Files.exists(missingDir));
+
+        DataStripManager manager = new DataStripManager(
+                            "src/test/resources/tests/input/TDS1/L1B_all/DATASTRIP/S2A_OPER_MSI_L1B_DS_DPRM_20140630T140000_S20200816T120220_N05.00/S2A_OPER_MTD_L1B_DS_DPRM_20140630T140000_S20200816T120220.xml",
+                 "src/test/resources/tests/input/TDS1/inputs/IERS/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt",
+                 true,
+                 false);
+
+        Sen2VMException exception = assertThrows(
+            Sen2VMException.class,
+            () -> manager.initOrekitRessources(
+                missingDir.toString(),
+                "",
+                 null)
+            );
+
+        assertTrue(exception.getCause().getMessage().contains("Orekit-data dir not found"));
+    }
+
     private static class TestableDatastripManager extends DataStripManager
     {
         public TestableDatastripManager(String dsFilePath, String iersFilePath,
@@ -694,7 +775,13 @@ public class CommandLineTest {
         public void initializeOrekitDataForTest(Path path, URI uri) throws IOException
         {
             super.initializeOrekitData(path, uri);
-        }        
+        }
+
+        public void loadFile (String dsFilePath, String iersFilePath,
+                            boolean activateAvailableRefining) throws Sen2VMException
+        {
+            super.loadFile(dsFilePath, iersFilePath, activateAvailableRefining);
+        }
     }
 
     @Test
@@ -749,6 +836,5 @@ public class CommandLineTest {
 
         assertTrue(Files.exists(orekitDataPath.resolve("test.txt")));
     }
-
 
 }
