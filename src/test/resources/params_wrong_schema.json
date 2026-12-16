@@ -1,0 +1,6 @@
+{
+  "detectors": ["08"],
+  "bands": ["B01"],
+  "nb_cache_size": 0
+}
+

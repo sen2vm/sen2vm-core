@@ -60,7 +60,15 @@ jobs:
           mvn -version
           echo "GDAL:"
           gdal-config --version
-
+      - name: Check SONAR_TOKEN
+        shell: bash
+        env: 
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "::error::SONAR_TOKEN is missing"
+            exit 1
+          fi
       - name: Analyze with SonarCloud
         if: env.SONAR_TOKEN_DEFINED == 'true'
         shell: bash
@@ -79,7 +87,10 @@ jobs:
             verify \
             org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
             -Dsonar.projectKey=sen2vm-core \
-            -Dsonar.organization=sen2vm
+            -Dsonar.organization=sen2vm \
+            -Dsonar.coverage.exclusions=**/generated/** \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300
 
       - name: OWASP Dependency Check (Java 21)
         shell: bash

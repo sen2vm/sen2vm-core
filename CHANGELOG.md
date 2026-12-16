@@ -10,15 +10,36 @@
 
 * Fix:
 
-  * 
+  *  
 
 * Feature:
 
   * 
-
+  
 * Doc:
 
   * 
+
+## 2.0.1 (2026-12-16)
+
+### Main feature
+
+ * Correct grid_overwriting parameter and clean all other parameters
+
+### Updates
+
+* Fix:
+
+  * Correct grid_overwriting parameter (#103)
+
+* Feature:
+
+  * Allow 2 thresholds (For Coordinates and Altitudes) in CI DirectLocTests to have finer thresholds (#98)
+  * Improve SonarCloud analysis in CI
+
+* Doc:
+
+  * Update doc "usage of output grids" with gdal limitation and pdi2saf.py convertor (#57)
 
 ## 2.0.0 (2026-12-10)
 

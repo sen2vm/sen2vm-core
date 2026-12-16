@@ -1,6 +1,6 @@
 FROM ghcr.io/sen2vm/sen2vm-build-env:latest AS launcher
 
-ENV SEN2VM_VERSION=2.0.0
+ENV SEN2VM_VERSION=2.0.1
 
 WORKDIR /Sen2vm
 

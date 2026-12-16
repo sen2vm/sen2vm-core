@@ -1,7 +1,7 @@
 {
   "l1b_product": "src/test/resources/tests/input/TDS2-INS-RAW/S2A_OPER_PRD_MSIL1B_PDMC_20251216T084518_R097_V20251215T153343_20251215T153354.SAFE/",
   "gipp_folder": "src/test/resources/tests/input/TDS2-INS-RAW/inputs/GIPP/",
-  "auto_gipp_selection": true,
+  "gipp_version_check": true,
   "dem": {
     "dem_path": "src/test/resources/DEM",
     "has_overlapping_pixels": true

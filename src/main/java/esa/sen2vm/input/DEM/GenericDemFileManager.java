@@ -97,10 +97,9 @@ public class GenericDemFileManager extends SrtmFileManager
      */
     private void buildMap(String directory) throws Sen2VMException
     {
-        try
+        Path dir = FileSystems.getDefault().getPath(directory);
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir))
         {
-            Path dir = FileSystems.getDefault().getPath(directory);
-            DirectoryStream<Path> stream = Files.newDirectoryStream(dir);
             for (Path path : stream)
             {
                 File currentFile = path.toFile();
@@ -111,18 +110,15 @@ public class GenericDemFileManager extends SrtmFileManager
                 else
                 {
                     String filePath = currentFile.getAbsolutePath();
-                    LOGGER.finer("Loading DEM Tile: " + filePath);
                     LOGGER.info("Loading DEM Tile: " + filePath);
                     DemTile newDemTile = getDemTileFromFile(filePath);
                     if (newDemTile != null)
                     {
-                        LOGGER.finer("DEM Tile loaded: " + newDemTile.toString());
                         LOGGER.info("DEM Tile loaded: " + newDemTile.toString());
                         addDemTile(newDemTile);
                     }
                 }
             }
-            stream.close();
         }
         catch(IOException e)
         {
@@ -176,8 +172,6 @@ public class GenericDemFileManager extends SrtmFileManager
             {
                 if(d.containPoint(FastMath.toDegrees(longitude), FastMath.toDegrees(latitude)))
                 {
-                    // LOGGER.finer("DEM TILE FOUND FOR THIS LAT/LON");
-                    // LOGGER.finer(d.toString());
                     LOGGER.info("DEM TILE FOUND FOR THIS LAT/LON");
                     LOGGER.info(d.toString());
                     return d.filePath;
@@ -199,31 +193,36 @@ public class GenericDemFileManager extends SrtmFileManager
         if (dataset == null)
         {
             LOGGER.severe("Error when reading: " + gdal.GetLastErrorMsg());
-            //System.err.println("Error when reading: " + gdal.GetLastErrorMsg());
             return null;
         }
 
-        double[] geoTransform = dataset.GetGeoTransform();
+        try
+        {
+            double[] geoTransform = dataset.GetGeoTransform();
 
-        double minX = geoTransform[0];
-        double maxY = geoTransform[3];
-        final double pixelWidth = geoTransform[1];
-        final double pixelHeight = geoTransform[5];
-        // DEM convention int Lat/Lon at center
-        minX += pixelWidth/2;
-        maxY += pixelHeight/2;
-        int imageWidth = dataset.getRasterXSize();
-        int imageHeight = dataset.getRasterYSize();
-        double maxX = minX + (imageWidth - 1) * pixelWidth;
-        double minY = maxY + (imageHeight - 1) * pixelHeight;
-        dataset.delete();
+            double minX = geoTransform[0];
+            double maxY = geoTransform[3];
+            final double pixelWidth = geoTransform[1];
+            final double pixelHeight = geoTransform[5];
+            // DEM convention int Lat/Lon at center
+            minX += pixelWidth/2;
+            maxY += pixelHeight/2;
+            int imageWidth = dataset.getRasterXSize();
+            int imageHeight = dataset.getRasterYSize();
+            double maxX = minX + (imageWidth - 1) * pixelWidth;
+            double minY = maxY + (imageHeight - 1) * pixelHeight;
 
-        minX = Math.round(minX);
-        maxX = Math.round(maxX);
-        minY = Math.round(minY);
-        maxY = Math.round(maxY);
-        
-        return new DemTile(minX, maxX, minY, maxY, filePath);
+            minX = Math.round(minX);
+            maxX = Math.round(maxX);
+            minY = Math.round(minY);
+            maxY = Math.round(maxY);
+            
+            return new DemTile(minX, maxX, minY, maxY, filePath);
+        }
+        finally
+        {
+            dataset.delete();
+        }
     }
 
 }

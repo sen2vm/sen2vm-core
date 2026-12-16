@@ -223,9 +223,9 @@ public class Configuration extends InputFileManager
             this.exportAlt = jsonObject.getBoolean("export_alt");
 
             // Optional parameters
-            if (jsonObject.has("auto_gipp_selection"))
+            if (jsonObject.has("gipp_version_check"))
             {
-                this.gippVersionCheck = jsonObject.getBoolean("auto_gipp_selection");
+                this.gippVersionCheck = jsonObject.getBoolean("gipp_version_check");
             }
             if (jsonObject.has("iers"))
             {
@@ -247,20 +247,13 @@ public class Configuration extends InputFileManager
                 }
                 else
                 {
-                   try
-                   {
-                       JSONObject inverseLoc = jsonObject.getJSONObject("inverse_location_additional_info");
-                       this.ul_x = inverseLoc.getDouble("ul_x");
-                       this.ul_y = inverseLoc.getDouble("ul_y");
-                       this.lr_x = inverseLoc.getDouble("lr_x");
-                       this.lr_y = inverseLoc.getDouble("lr_y");
-                       this.referential = inverseLoc.getString("referential");
-                       this.outputFolder = inverseLoc.getString("output_folder");
-                   }
-                   catch(JSONException e)
-                   {
-                       throw new Sen2VMException("Error when initializing inverse_location_additional_info", e);
-                   }
+                    JSONObject inverseLoc = jsonObject.getJSONObject("inverse_location_additional_info");
+                    this.ul_x = inverseLoc.getDouble("ul_x");
+                    this.ul_y = inverseLoc.getDouble("ul_y");
+                    this.lr_x = inverseLoc.getDouble("lr_x");
+                    this.lr_y = inverseLoc.getDouble("lr_y");
+                    this.referential = inverseLoc.getString("referential");
+                    this.outputFolder = inverseLoc.getString("output_folder");
                 }
             }
 
@@ -272,7 +265,7 @@ public class Configuration extends InputFileManager
         }
         catch (JSONException | IOException e)
         {
-            throw new Sen2VMException("Problem while reading JSON configuration file" + jsonFilePath + ": ", e);
+            throw new Sen2VMException("Problem while reading JSON configuration file " + jsonFilePath + ": ", e);
         }
     }
 

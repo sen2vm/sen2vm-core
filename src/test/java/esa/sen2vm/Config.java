@@ -235,7 +235,7 @@ public class Config
 
         JSONObject objJson = (JSONObject) obj;
         objJson.put("gipp_folder", gippPath);
-        objJson.put("auto_gipp_selection", autoGippSelection);
+        objJson.put("gipp_version_check", autoGippSelection);
         objJson.put("l1b_product", l1b_product);
 
         JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
@@ -258,7 +258,7 @@ public class Config
 
         JSONObject objJson = (JSONObject) obj;
         objJson.put("gipp_folder", gippPath);
-        objJson.put("auto_gipp_selection", autoGippSelection);
+        objJson.put("gipp_version_check", autoGippSelection);
         objJson.put("l1b_product", l1b_product);
         objJson.put("deactivate_ins_raw_shift", deactivateRawShift);
 

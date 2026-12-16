@@ -19,6 +19,7 @@ package esa.sen2vm.input.datastrip;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -112,7 +113,7 @@ public class DataStripManager
     /**
      * Datastrip for L1B
      */
-    protected Level1B_DataStrip l1B_datastrip = null;
+    protected Level1B_DataStrip l1bDatastrip = null;
 
     /**
      * DATATAKE_TYPE
@@ -141,7 +142,7 @@ public class DataStripManager
     /**
      * List of granule positon by Detector in Datatrip (10m)
      */
-    protected static Map[] positionGranuleByDetector;
+    protected Map[] positionGranuleByDetector;
 
     /**
      * Min granule line found in Datastrip (10m)
@@ -187,11 +188,6 @@ public class DataStripManager
     private RefiningInfo refiningInfo = new RefiningInfo();
 
     /**
-     * Refined Corrections List for L1B data
-     */
-    private List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B;
-
-    /**
      * Constructor from SAD XML file and necessary data files
      * @param dsFilePath path to SAD XML file
      * @param iersFilePath path to the IERS file
@@ -210,18 +206,39 @@ public class DataStripManager
     }
 
     public static void extractDirectoryFromJar(URI jarPath, String sourceDir, String targetDir) throws IOException {
+        
+        Path targetPath = Paths.get(targetDir).toAbsolutePath().normalize();
+
         try (JarFile jarFile = new JarFile(new File(jarPath))) {
             jarFile.stream()
                    .filter(entry -> entry.getName().startsWith(sourceDir) && !entry.isDirectory())
                    .forEach(entry -> {
-                       File outFile = new File(targetDir.toString(), entry.getName().substring(sourceDir.length()));
-                       outFile.getParentFile().mkdirs();
-                       try (InputStream is = jarFile.getInputStream(entry)) {
-                           Files.copy(is, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                       } catch (IOException e) {
-                           e.printStackTrace();
-                       }
+                        Path  outPath = targetPath.resolve(
+                            entry.getName().substring(sourceDir.length())
+                        ).normalize();
+
+                        // Prevent Zip Slip
+                        if (!outPath.startsWith(targetPath))
+                        {
+                            throw new UncheckedIOException(new IOException("Invalid JAR entry path:" + entry.getName()));
+                        }
+
+                        try
+                        {
+                            File outFile = outPath.toFile();
+                            Files.createDirectories(outPath.getParent());
+                            try (InputStream is = jarFile.getInputStream(entry)) {
+                                Files.copy(is, outFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                            }
+                        }
+                        catch (IOException e)
+                        {
+                            throw new UncheckedIOException(e);
+                        }
                    });
+        } catch (UncheckedIOException e)
+        {
+            throw e.getCause();
         }
     }
 
@@ -234,7 +251,7 @@ public class DataStripManager
      * @throws Sen2VMException
      */
     protected void loadFile(String dsFilePath, String iersFilePath,
-                            Boolean activateAvailableRefining) throws Sen2VMException
+                            boolean activateAvailableRefining) throws Sen2VMException
     {
         try
         {
@@ -244,9 +261,9 @@ public class DataStripManager
 
             File datastripFile = new File(dsFilePath);
             JAXBElement<Level1B_DataStrip> jaxbElement = (JAXBElement<Level1B_DataStrip>) jaxbUnmarshaller.unmarshal(datastripFile);
-            l1B_datastrip = jaxbElement.getValue();
+            this.l1bDatastrip = jaxbElement.getValue();
 
-            Boolean isRawDatastrip = (l1B_datastrip.getGeneral_Info().getDatatake_Info().getDATATAKE_TYPE().value() == "INS-RAW");
+            boolean isRawDatastrip = l1bDatastrip.getGeneral_Info().getDatatake_Info().getDATATAKE_TYPE().value().equals("INS-RAW");
             if (isRawDatastrip)
             {
                 LOGGER.info("DATATAKE_TYPE is INS-RAW");
@@ -254,54 +271,47 @@ public class DataStripManager
                 LOGGER.info("DATATAKE_TYPE is NOT INS-RAW");
             }
             //this.isRaw is containing deactivate raw shifts
-            if (this.isRaw & isRawDatastrip)
+            if (this.isRaw && isRawDatastrip)
                 LOGGER.info("Deactivation of INS-RAW shifts");
             this.isRaw = (isRawDatastrip && !this.isRaw);
 
-            sensorConfiguration = l1B_datastrip.getImage_Data_Info().getSensor_Configuration();
+            sensorConfiguration = this.l1bDatastrip.getImage_Data_Info().getSensor_Configuration();
 
-            auxiliaryDataInfo = l1B_datastrip.getAuxiliary_Data_Info();
-            String orekit_data_name = Sen2VMConstants.OREKIT_DATA_TEST_DIR;
-            Path orekit_data_path = Paths.get(orekit_data_name);
+            auxiliaryDataInfo = this.l1bDatastrip.getAuxiliary_Data_Info();
+            String orekitDataName = Sen2VMConstants.OREKIT_DATA_TEST_DIR;
+            Path orekitDataPath = Paths.get(orekitDataName);
             // get jar url to extract orekit data
             URL jarUrl = DataStripManager.class
                 .getProtectionDomain()
                 .getCodeSource()
                 .getLocation();
+
+
             Path basePath = Paths.get(jarUrl.getPath());
             Path parentPath = basePath.getParent();
             Path targetPath = parentPath.resolve(Sen2VMConstants.OREKIT_DATA_DIR);
             if(!Files.isDirectory(basePath)) 
             {
-                orekit_data_path=targetPath;
+                orekitDataPath=targetPath;
             }//otherwise is test case use src/main/resource
             // check orekit data dir exist, otherwise it will extracted from jar
-            if(!Files.isDirectory(orekit_data_path))
-            {
-                // extract orekit-data from jar and save in  Sen2VMConstants.OREKIT_DATA_DIR_SAVE
-                extractDirectoryFromJar(jarUrl.toURI(),Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR,orekit_data_path.toString());
-                LOGGER.info("Initializing: copy of the Orekit-data: "+orekit_data_path.toString());
-            }
-            LOGGER.info("Orekit-data: "+orekit_data_path);
-            initOrekitRessources(orekit_data_path.toString(), iersFilePath, l1B_datastrip.getGeneral_Info().getDatastrip_Time_Info());
+            initializeOrekitData(orekitDataPath,jarUrl.toURI());
+            LOGGER.log(Level.INFO,"Orekit-data: {0}", orekitDataPath);
+            initOrekitRessources(orekitDataPath.toString(), iersFilePath, this.l1bDatastrip.getGeneral_Info().getDatastrip_Time_Info());
 
             // Test if we need to take refining data into account according to the flag
-            if (activateAvailableRefining)
+            if (activateAvailableRefining && this.l1bDatastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining() != null)
             {
-                if (l1B_datastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining() != null)
+                String refinedType = this.l1bDatastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining().getFlag();
+                if (refinedType.equalsIgnoreCase("REFINED"))
                 {
-                    String refinedType = l1B_datastrip.getImage_Data_Info().getGeometric_Info().getImage_Refining().getFlag();
-                    if (refinedType.equalsIgnoreCase("REFINED"))
-                    {
-                        // get the list of corrections
-                        refinedCorrectionsListL1B = l1B_datastrip.getImage_Data_Info().getGeometric_Info().getRefined_Corrections_List().getRefined_Corrections();
+                    List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B = this.l1bDatastrip.getImage_Data_Info().getGeometric_Info().getRefined_Corrections_List().getRefined_Corrections();
 
-                        // get the datastrip start and stop time
-                        A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo = l1B_datastrip.getGeneral_Info().getDatastrip_Time_Info();
+                    // get the datastrip start and stop time
+                    A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo = this.l1bDatastrip.getGeneral_Info().getDatastrip_Time_Info();
 
-                        // update the refiningInfo
-                        readRefinedCorrections(dataStripTimeInfo, refinedCorrectionsListL1B);
-                    }
+                    // update the refiningInfo
+                    readRefinedCorrections(dataStripTimeInfo, refinedCorrectionsListL1B);
                 }
             }
 
@@ -316,14 +326,17 @@ public class DataStripManager
         } catch (JAXBException e) {
             LOGGER.warning("Error reading the file: " + dsFilePath);
             throw new Sen2VMException(e);
-        } catch (OrekitException e) {
+        } catch(IOException | OrekitException | SXGeoException | URISyntaxException e) {
             throw new Sen2VMException(e);
-        } catch (SXGeoException e) {
-            throw new Sen2VMException(e);
-        } catch(URISyntaxException e) {
-            throw new Sen2VMException(e);
-        } catch(IOException e) {
-            throw new Sen2VMException(e);
+        }
+    }
+
+    protected void initializeOrekitData(Path orekitDataPath, URI jarUri) throws IOException
+    {
+        if(!Files.isDirectory(orekitDataPath))
+        {
+            extractDirectoryFromJar(jarUri,Sen2VMConstants.OREKIT_DATA_DIR_IN_JAR,orekitDataPath.toString());
+            LOGGER.log(Level.INFO,"Initializing: copy of the Orekit-data: {0}", orekitDataPath);
         }
     }
 
@@ -334,13 +347,13 @@ public class DataStripManager
     {
         positionGranuleByDetector = new Map[Sen2VMConstants.NB_DETS];
 
-        List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector> det_list = l1B_datastrip.getImage_Data_Info().getGranules_Information().getDetector_List().getDetector();
-        for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector det : det_list)
+        List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector> detList = this.l1bDatastrip.getImage_Data_Info().getGranules_Information().getDetector_List().getDetector();
+        for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector det : detList)
         {
-            List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule> gr_list = det.getGranule_List().getGranule();
+            List<AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule> grList = det.getGranule_List().getGranule();
             Map<String, Integer> granulePosition = new HashMap<>();
 
-            for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule gr : gr_list)
+            for (AN_IMAGE_DATA_INFO_DSL1B.Granules_Information.Detector_List.Detector.Granule_List.Granule gr : grList)
             {
                 granulePosition.put(gr.getGranuleId(), gr.getPOSITION());
             }
@@ -368,8 +381,8 @@ public class DataStripManager
         }
         Map.Entry<String, Integer> min = Collections.min(filteredGranulesDetector.entrySet(),  Map.Entry.comparingByValue());
         Map.Entry<String, Integer> max = Collections.max(filteredGranulesDetector.entrySet(),  Map.Entry.comparingByValue());
-        String[] minmax = { min.getKey(), max.getKey() };
-        return minmax;
+        
+        return new String[]  { min.getKey(), max.getKey() };
     }
 
     /**
@@ -386,7 +399,7 @@ public class DataStripManager
         {
             // Set up default Orekit data
             File orekitDataDir = new File(orekitDataPath);
-            if (orekitDataDir == null || (!orekitDataDir.exists()))
+            if (!orekitDataDir.exists())
             {
                 throw new Sen2VMException("Orekit-data dir not found" + orekitDataPath);
             }
@@ -459,17 +472,20 @@ public class DataStripManager
     }
 
     /**
-     * Fill
-     * @param dataStripTimeInfo
-     * @param refinedCorrectionsListL1
+     * Fill refined corrections.
+     *
+     * @param dataStripTimeInfo Datastrip time information
+     * @param refinedCorrectionsListL1B Refined corrections
      */
-    private void readRefinedCorrections(A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo, List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1) throws OrekitException, Sen2VMException
-    {
-        // refining corrections are computed related to compute acquisition center time
+    private void readRefinedCorrections(
+            A_GENERAL_INFO_DS.Datastrip_Time_Info dataStripTimeInfo,
+            List<A_REFINED_CORRECTIONS> refinedCorrectionsListL1B)
+            throws OrekitException, Sen2VMException {
+
+        // Refining corrections are computed relative to acquisition center time
         AbsoluteDate acquisitionCenterTime = computeAcquisitionCenter(dataStripTimeInfo);
 
-        if (refinedCorrectionsListL1 == null)
-        {
+        if (refinedCorrectionsListL1B == null) {
             throw new Sen2VMException("refinedCorrectionsListL1 is null");
         }
 
@@ -488,96 +504,174 @@ public class DataStripManager
         A_POLYNOMIAL_MODEL spacecraftToMSIhomothetyZ = null;
 
         // Init of the polynomial functions for each correction
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationX = new HashMap<Sensor, PolynomialFunction>();
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationY = new HashMap<Sensor, PolynomialFunction>();
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationZ = new HashMap<Sensor, PolynomialFunction>();
-        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneHomothety = new HashMap<Sensor, PolynomialFunction>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationX = new HashMap<>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationY = new HashMap<>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneRotationZ = new HashMap<>();
+        HashMap<Sensor, PolynomialFunction> msiToFocalPlaneHomothety = new HashMap<>();
 
-        for (https.psd_15_sentinel2_eo_esa_int.dico.pdi_v15.pdgs.dimap.A_REFINED_CORRECTIONS refinedCorrections: refinedCorrectionsListL1)
-        {
+        for (A_REFINED_CORRECTIONS refinedCorrections : refinedCorrectionsListL1B) {
+
             // Spacecraft position
-            AN_UNCERTAINTIES_XYZ_TYPE spacecraftPositionUncertainties =  refinedCorrections.getSpacecraft_Position();
-            // Spacecraft/Piloting to MSI transformation
-            A_ROTATION_TRANSLATION_HOMOTHETY_UNCERTAINTIES_TYPE_LOWER_CASE msiStateUncertainties = refinedCorrections.getMSI_State();
-            // MSI to Focal plane transformation
-            List<A_REFINED_CORRECTIONS.Focal_Plane_State> focalPlaneStateUncertaintiesList = refinedCorrections.getFocal_Plane_State();
+            AN_UNCERTAINTIES_XYZ_TYPE spacecraftPositionUncertainties =
+                    refinedCorrections.getSpacecraft_Position();
 
-            if (spacecraftPositionUncertainties != null)
-            {
-                // Spacecraft position (expressed in meters) in the local spacecraft reference frame (EVG Euclidium state)
-                // Init of the polynomial functions for each correction
+            // Spacecraft/Piloting to MSI transformation
+            A_ROTATION_TRANSLATION_HOMOTHETY_UNCERTAINTIES_TYPE_LOWER_CASE msiStateUncertainties =
+                    refinedCorrections.getMSI_State();
+
+            // Spacecraft position (expressed in meters)
+            if (spacecraftPositionUncertainties != null) {
                 ephemerisXpolynom = spacecraftPositionUncertainties.getX();
                 ephemerisYpolynom = spacecraftPositionUncertainties.getY();
                 ephemerisZpolynom = spacecraftPositionUncertainties.getZ();
             }
 
             // Spacecraft/Piloting to MSI transformation
-            if (msiStateUncertainties != null)
-            {
-                // Init of the polynomial functions for each correction
-                AN_UNCERTAINTIES_XYZ_TYPE spaceCraftToMSIRotation = msiStateUncertainties.getRotation();
-                // rotation parts
+            if (msiStateUncertainties != null) {
+
+                AN_UNCERTAINTIES_XYZ_TYPE spaceCraftToMSIRotation =
+                        msiStateUncertainties.getRotation();
+
+                // Rotation parts
                 spacecraftToMSIRotationX = spaceCraftToMSIRotation.getX();
                 spacecraftToMSIRotationY = spaceCraftToMSIRotation.getY();
                 spacecraftToMSIRotationZ = spaceCraftToMSIRotation.getZ();
 
-                // homothety part on Z axis only
-                if (msiStateUncertainties.getHomothety() != null)
-                {
-                  spacecraftToMSIhomothetyZ = msiStateUncertainties.getHomothety().getZ();
+                // Homothety part on Z axis only
+                if (msiStateUncertainties.getHomothety() != null) {
+                    spacecraftToMSIhomothetyZ =
+                            msiStateUncertainties.getHomothety().getZ();
                 }
             }
 
-            // MSI to Focal plane transformation
-            if (focalPlaneStateUncertaintiesList != null)
-            {
-                for (https.psd_15_sentinel2_eo_esa_int.dico.pdi_v15.pdgs.dimap.A_REFINED_CORRECTIONS.Focal_Plane_State focalPlaneStateUncertainties : focalPlaneStateUncertaintiesList)
-                {
-                    if (focalPlaneStateUncertainties != null)
-                    {
-                        String focalPlaneName = focalPlaneStateUncertainties.getFocalPlaneId().value();
-                        Sensor sensor = new Sensor(focalPlaneName, null, null, 0.0, null, null, null);
-
-                        // rotation parts
-                        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneRotationXYZ = focalPlaneStateUncertainties.getRotation();
-
-                        // Check if the node exist (different from null)
-                        if (msiToFocalPlaneRotationXYZ != null)
-                        {
-                            msiToFocalPlaneRotationX.put(sensor, createAnglePolynomialFunction(msiToFocalPlaneRotationXYZ.getX(),refiningFocalPlaneStateAngleSigns[0]));
-                            msiToFocalPlaneRotationY.put(sensor, createAnglePolynomialFunction(msiToFocalPlaneRotationXYZ.getY(),refiningFocalPlaneStateAngleSigns[1]));
-                            msiToFocalPlaneRotationZ.put(sensor, createAnglePolynomialFunction(msiToFocalPlaneRotationXYZ.getZ(),refiningFocalPlaneStateAngleSigns[2]));
-                        }
-
-                        // homothety part
-                        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneHomothetyXYZ = focalPlaneStateUncertainties.getHomothety();
-
-                        if (msiToFocalPlaneHomothetyXYZ != null)
-                        {
-                            // Only Z axis homothety
-                            PolynomialFunction msiToFocalPlaneHomothetyZ = createPolynomialFunction(focalPlaneStateUncertainties.getHomothety().getZ());
-                            if (msiToFocalPlaneHomothetyZ != null)
-                            {
-                                msiToFocalPlaneHomothety.put(sensor, msiToFocalPlaneHomothetyZ);
-                            }
-                        }
-                    }
-                }
-            }
+            // MSI to Focal Plane transformation
+            readFocalPlaneCorrections(
+                    refinedCorrections.getFocal_Plane_State(),
+                    refiningFocalPlaneStateAngleSigns,
+                    msiToFocalPlaneRotationX,
+                    msiToFocalPlaneRotationY,
+                    msiToFocalPlaneRotationZ,
+                    msiToFocalPlaneHomothety);
         }
 
-        refiningInfo = new RefiningInfo(true, acquisitionCenterTime,
-            createPolynomialFunction(ephemerisXpolynom),
-            createPolynomialFunction(ephemerisYpolynom),
-            createPolynomialFunction(ephemerisZpolynom),
-            createAnglePolynomialFunction(spacecraftToMSIRotationX,refiningMSIstateAnglesSigns[0]),
-            createAnglePolynomialFunction(spacecraftToMSIRotationY,refiningMSIstateAnglesSigns[1]),
-            createAnglePolynomialFunction(spacecraftToMSIRotationZ,refiningMSIstateAnglesSigns[2]),
-            createPolynomialFunction(spacecraftToMSIhomothetyZ),
-            msiToFocalPlaneRotationX,
-            msiToFocalPlaneRotationY,
-            msiToFocalPlaneRotationZ,
-            msiToFocalPlaneHomothety);
+        refiningInfo = new RefiningInfo(
+                true,
+                acquisitionCenterTime,
+                createPolynomialFunction(ephemerisXpolynom),
+                createPolynomialFunction(ephemerisYpolynom),
+                createPolynomialFunction(ephemerisZpolynom),
+                createAnglePolynomialFunction(
+                        spacecraftToMSIRotationX, refiningMSIstateAnglesSigns[0]),
+                createAnglePolynomialFunction(
+                        spacecraftToMSIRotationY, refiningMSIstateAnglesSigns[1]),
+                createAnglePolynomialFunction(
+                        spacecraftToMSIRotationZ, refiningMSIstateAnglesSigns[2]),
+                createPolynomialFunction(spacecraftToMSIhomothetyZ),
+                msiToFocalPlaneRotationX,
+                msiToFocalPlaneRotationY,
+                msiToFocalPlaneRotationZ,
+                msiToFocalPlaneHomothety);
+    }
+
+    /**
+     * Read MSI to Focal Plane transformation corrections.
+     *
+     * @param focalPlaneStateUncertaintiesList Focal plane states
+     * @param angleSigns Rotation angle signs
+     * @param rotationX Rotation X corrections
+     * @param rotationY Rotation Y corrections
+     * @param rotationZ Rotation Z corrections
+     * @param homothety Homothety corrections
+     */
+    private void readFocalPlaneCorrections(
+            List<A_REFINED_CORRECTIONS.Focal_Plane_State> focalPlaneStateUncertaintiesList,
+            int[] angleSigns,
+            HashMap<Sensor, PolynomialFunction> rotationX,
+            HashMap<Sensor, PolynomialFunction> rotationY,
+            HashMap<Sensor, PolynomialFunction> rotationZ,
+            HashMap<Sensor, PolynomialFunction> homothety) {
+
+        if (focalPlaneStateUncertaintiesList == null) {
+            return;
+        }
+
+        for (A_REFINED_CORRECTIONS.Focal_Plane_State focalPlaneStateUncertainties
+                : focalPlaneStateUncertaintiesList) {
+
+            if (focalPlaneStateUncertainties != null) {
+                readFocalPlaneCorrection(
+                        focalPlaneStateUncertainties,
+                        angleSigns,
+                        rotationX,
+                        rotationY,
+                        rotationZ,
+                        homothety);
+            }
+        }
+    }
+
+    /**
+     * Read corrections for a single focal plane.
+     *
+     * @param focalPlaneStateUncertainties Focal plane state
+     * @param angleSigns Rotation angle signs
+     * @param rotationX Rotation X corrections
+     * @param rotationY Rotation Y corrections
+     * @param rotationZ Rotation Z corrections
+     * @param homothety Homothety corrections
+     */
+    private void readFocalPlaneCorrection(
+            A_REFINED_CORRECTIONS.Focal_Plane_State focalPlaneStateUncertainties,
+            int[] angleSigns,
+            HashMap<Sensor, PolynomialFunction> rotationX,
+            HashMap<Sensor, PolynomialFunction> rotationY,
+            HashMap<Sensor, PolynomialFunction> rotationZ,
+            HashMap<Sensor, PolynomialFunction> homothety) {
+
+        String focalPlaneName = focalPlaneStateUncertainties.getFocalPlaneId().value();
+
+        Sensor sensor = new Sensor(
+                focalPlaneName, null, null, 0.0, null, null, null);
+
+        // Rotation parts
+        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneRotationXYZ =
+                focalPlaneStateUncertainties.getRotation();
+
+        if (msiToFocalPlaneRotationXYZ != null) {
+
+            rotationX.put(
+                    sensor,
+                    createAnglePolynomialFunction(
+                            msiToFocalPlaneRotationXYZ.getX(),
+                            angleSigns[0]));
+
+            rotationY.put(
+                    sensor,
+                    createAnglePolynomialFunction(
+                            msiToFocalPlaneRotationXYZ.getY(),
+                            angleSigns[1]));
+
+            rotationZ.put(
+                    sensor,
+                    createAnglePolynomialFunction(
+                            msiToFocalPlaneRotationXYZ.getZ(),
+                            angleSigns[2]));
+        }
+
+        // Homothety part
+        AN_UNCERTAINTIES_XYZ_TYPE msiToFocalPlaneHomothetyXYZ =
+                focalPlaneStateUncertainties.getHomothety();
+
+        if (msiToFocalPlaneHomothetyXYZ != null) {
+
+            // Only Z axis homothety
+            PolynomialFunction msiToFocalPlaneHomothetyZ =
+                    createPolynomialFunction(msiToFocalPlaneHomothetyXYZ.getZ());
+
+            if (msiToFocalPlaneHomothetyZ != null) {
+                homothety.put(sensor, msiToFocalPlaneHomothetyZ);
+            }
+        }
     }
 
     /**
@@ -592,7 +686,7 @@ public class DataStripManager
         HashSet<AbsoluteDate> dateSet = new HashSet<AbsoluteDate>();
 
         // Loop over Corrected Attitudes value list
-        List<Values> correctedAttitudeValueList = l1B_datastrip.getSatellite_Ancillary_Data_Info().getAttitudes().getCorrected_Attitudes().getValues();
+        List<Values> correctedAttitudeValueList = this.l1bDatastrip.getSatellite_Ancillary_Data_Info().getAttitudes().getCorrected_Attitudes().getValues();
         for (Values values : correctedAttitudeValueList)
         {
             XMLGregorianCalendar gpsTime = values.getGPS_TIME();
@@ -642,7 +736,7 @@ public class DataStripManager
             HashSet<AbsoluteDate> dateSet = new HashSet<AbsoluteDate>();
 
             // Loop over ephemeris value list
-            List<GPS_Point> ephemerisGpsPointList = l1B_datastrip.getSatellite_Ancillary_Data_Info().getEphemeris().getGPS_Points_List().getGPS_Point();
+            List<GPS_Point> ephemerisGpsPointList = this.l1bDatastrip.getSatellite_Ancillary_Data_Info().getEphemeris().getGPS_Points_List().getGPS_Point();
             for (GPS_Point ephemeris : ephemerisGpsPointList)
             {
                 XMLGregorianCalendar gpsTime = ephemeris.getGPS_TIME();

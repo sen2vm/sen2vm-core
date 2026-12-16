@@ -2,10 +2,6 @@ name: Maven Jobs
 
 on: [ push ]
 
-
-permissions:
-      packages: write
-
 jobs:
   test-notebooks:
     name: Execute Jupyter notebooks
@@ -25,11 +21,7 @@ jobs:
           # Dependencies are pinned to exact versions in requirements.txt.
           # Security review: version pinning is enforced in the requirements file.
           # To generate the requirements.out, please use the following commande: pip-compile --generate-hashes --output-file=requirements.out requirements.txt
-          if [ -f sen2vm-notebook/requirements.out ]; then
-            python -m pip install --only-binary=:all: --require-hashes -r sen2vm-notebook/requirements.out
-          elif [ -f sen2vm-notebook/src/requirements.out ]; then
-            python -m pip install --only-binary=:all: --require-hashes -r sen2vm-notebook/src/requirements.out
-          fi
+          python -m pip install --only-binary=:all: --require-hashes -r sen2vm-notebook/src/requirements.out
       - name: Execute all notebooks
         shell: bash
         run: |
@@ -54,6 +46,9 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     name: Deploy
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     container:
       image: ghcr.io/sen2vm/sen2vm-build-env:1.1.0
     env:
@@ -72,7 +67,7 @@ jobs:
           if [[ "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ; then
             PROJECT_VERSION=$(mvn $MAVEN_CLI_OPTS help:evaluate -Dexpression=project.version -q -DforceStdout)
             if [[ "$TAG_NAME" != "$PROJECT_VERSION" ]] ; then
-                echo "ERROR: the tag name ($TAG_NAME) doesn't match the project version ($PROJECT_VERSION) stated in the pom.xml file"
+                echo "ERROR: the tag name ($TAG_NAME) doesn't match the project version ($PROJECT_VERSION) stated in the pom.xml file">&2
                 exit 1
             fi
             mvn $MAVEN_CLI_OPTS install
