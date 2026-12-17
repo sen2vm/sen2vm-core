@@ -45,7 +45,6 @@ The project is designed and tested on **Linux**. It may not work reliably on **W
   * notebook-inverse-grid.ipynb
 
   * requirements.txt
-  * gdal-latest folder
 
 * Required data:
   
@@ -59,6 +58,7 @@ Only a `WORKDIR` folder is required. All outputs, as well as intermediate files 
 ## Inputs
 
 Several inputs are needed:
+
 * L1B S2 product under EUP.SAFE format:
 ```bash
  <L1B_product>/
@@ -67,6 +67,7 @@ Several inputs are needed:
     ├── S2*OPER_MTD_SAFL1B_PDMC*.xml # Required, please note that if you don't have it, you can construct one with [pdi2safe.py](../assets/scripts/pdi2safe.py) conversion script from the DATASTRIP metadata
     └──  ...
 ```
+
 * Digital Elevation Model (DEM)
 
 * IERS (prediction of Earth orientation, IERS can be donwloaded using **notebook.ipynb** (cell number 2))
@@ -78,6 +79,7 @@ Several inputs are needed:
 Thanks to a recent update (#issue 56), now the differents inputs path are absolute path.
 
 ## Directory Structure after execution
+
 ```bash
 WORKDIR
 │
@@ -195,6 +197,7 @@ If you want to use the inverse grids, execute the **notebook-inverse-grid.ipynb*
     * Mosaicking  
 
 Docker images can be removed or kept depending on the value of `REMOVE_DOCKER_IMAGE` in step 1.
+
 ## Execution
 
 Run all notebook cells sequentially.  

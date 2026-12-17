@@ -15,6 +15,7 @@
 * Feature:
 
   * Automatically upload a release when tag is created (#36)
+  * Use official version of gdal in notebooks instead of recompiling one (#66)
   
 * Doc:
 
