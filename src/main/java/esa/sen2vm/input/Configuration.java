@@ -73,7 +73,7 @@ public class Configuration extends InputFileManager
     public Configuration(CommandLine commandLine) throws Sen2VMException
     {
         // Read arguments from command line options
-        this.operation = commandLine.getOptionValue(OptionManager.OPT_OPERATION_SHORT).toUpperCase();
+        this.operation = commandLine.getOptionValue(OptionManager.OPT_OPERATION_SHORT).toLowerCase();
 
         if ( !this.operation.equals(Sen2VMConstants.DIRECT) && !this.operation.equals(Sen2VMConstants.INVERSE))
         {
@@ -279,11 +279,11 @@ public class Configuration extends InputFileManager
 
     /**
      * Get the operation
-     * @return the operation (DIRECT, INVERSE)
+     * @return the operation (direct, inverse)
      */
     public String getOperation()
     {
-        return operation.toUpperCase();
+        return operation;
     }
 
     /**

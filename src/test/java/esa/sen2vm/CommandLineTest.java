@@ -885,11 +885,12 @@ public class CommandLineTest {
             assertNotNull(configStream);
             assertNotNull(paramsStream);
 
-            JSONObject configSchema = new JSONObject(new JSONObject(configStream));
-            JSONObject paramsSchema = new JSONObject(new JSONObject(paramsStream));
+
+            JSONObject configSchema = new JSONObject(new JSONTokener(configStream));
+            JSONObject paramsSchema = new JSONObject(new JSONTokener(paramsStream));
 
             // Add params schema to configuration schema
-            configSchema.put("params", paramsSchema);
+            configSchema.getJSONObject("properties").put("params", paramsSchema);
 
             // Make params mandatory
             JSONArray required = configSchema.optJSONArray("required");

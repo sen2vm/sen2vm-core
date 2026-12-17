@@ -303,7 +303,12 @@ public class OutputFileManager
         objJson.put("l1b_product", config.getDatastripFilePath());
         objJson.put("gipp_folder", config.getGippFolder());
         objJson.put("gipp_version_check", config.getGippVersionCheck());
-        objJson.put("dem", config.getDem());
+
+        JSONObject dem = new JSONObject();
+        dem.put("dem_path", config.getDem());
+        dem.put("has_overlapping_pixels", config.getDemHasOverlappingPixels());
+        objJson.put("dem", dem);
+
         objJson.put("geoid", config.getGeoid());
         objJson.put("iers", config.getIers());
         objJson.put("operation", config.getOperation());
@@ -335,7 +340,7 @@ public class OutputFileManager
         List<String> detectors_list_json = new ArrayList<String>();
         for (DetectorInfo detectorInfo: detectors)
         {
-            detectors_list_json.add(detectorInfo.getNameWithD());
+            detectors_list_json.add(detectorInfo.getName());
         }
 
         List<String> bands_list_json = new ArrayList<String>();
@@ -346,6 +351,8 @@ public class OutputFileManager
 
         JSONObject params_used = new JSONObject();
         params_used.put("detectors", detectors_list_json);
+        params_used.put("bands", bands_list_json);
+        params_used.put("bands", bands_list_json);
         params_used.put("bands", bands_list_json);
         objJson.put("params", params_used);
         return objJson;

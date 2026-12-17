@@ -18,8 +18,11 @@ package esa.sen2vm.input;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.util.logging.Logger;
+
 
 import org.everit.json.schema.Schema;
+import org.everit.json.schema.ValidationException;
 import org.everit.json.schema.loader.SchemaLoader;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -31,6 +34,9 @@ import esa.sen2vm.exception.Sen2VMException;
  */
 public class InputFileManager
 {
+    private static final Logger LOGGER = Logger.getLogger(Params.class.getName());
+
+
     /**
      * Check that file path respect a certain JSON schema
      * @param filepath path to the input JSON file to check
@@ -47,6 +53,16 @@ public class InputFileManager
             JSONObject jsonObject = new JSONObject(new JSONTokener(jsonStream));
 
             schema.validate(jsonObject);
+        }
+        catch (ValidationException e)
+        {
+            // Display all schema violations
+            for (String message: e.getAllMessages())
+            {
+                LOGGER.severe(message);
+            }
+
+            throw new Sen2VMException("Validation schema has failed for: " + filepath + ": " + e.getMessage(), e);
         }
         catch (Exception e)
         {
