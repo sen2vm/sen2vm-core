@@ -23,10 +23,10 @@ Please note that:
 * [OTB](https://www.orfeo-toolbox.org/CookBook/Applications/app_GridBasedImageResampling.html) can also be used in parallel, with finer tuning
 
 > [!CAUTION]
-> gdal version shall be compatible with the new Sen2VM grids. GDAL version 3.12 is then required
+> gdal version shall be compatible with the new Sen2VM grids. At least GDAL version 3.12 is then required (notebooks are using gdal 3.13.3)
 
 > [!CAUTION]
-> gdal is requireing SAFE format (and not PDI) with inparticular the L1B_SAFMTD. You can construct this missing L1B_SAFMTD with [pdi2safe.py](../../assets/scripts/pdi2safe.py) conversion script from the DATASTRIP metadata. Please refer to the start of the script to have more detail
+> gdal is requiring SAFE format (and not PDI) with in particular the L1B_SAFMTD. You can construct this missing L1B_SAFMTD with [pdi2safe.py](../../assets/scripts/pdi2safe.py) conversion script from the DATASTRIP metadata. Please refer to the start of the script to have more detail
 
 ## 1 Resampling using direct location grids
 

@@ -14,7 +14,7 @@
 
 * Feature:
 
-  * 
+  * Use official version of gdal in notebooks instead of recompiling one (#66)
   
 * Doc:
 
