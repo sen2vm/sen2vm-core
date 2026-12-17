@@ -28,6 +28,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
+import org.sxgeo.properties.SXGeoOptions;
 
 import esa.sen2vm.enums.BandInfo;
 import esa.sen2vm.enums.DetectorInfo;
@@ -57,7 +58,7 @@ public class Params extends InputFileManager
     /**
      * Integer of DEM cache size to overload default value of SXGEO
      */
-    public int nbCacheSize = 0;
+    public int nbCacheSize = SXGeoOptions.NB_CACHE_TILE;
 
     /**
      * Boolan to overwrite outputs grids and deactivating the check of already existing grids
@@ -137,7 +138,7 @@ public class Params extends InputFileManager
            throw new Sen2VMException("Impossible to find the JSON schema for parameters file: " + Sen2VMConstants.JSON_SCHEMA_PARAMS);
         }
 
-        check_schema(paramPath, schemaParamStream);
+        checkSchema(paramPath, schemaParamStream);
         parse(paramPath);
     }
 
@@ -213,5 +214,36 @@ public class Params extends InputFileManager
     {
         return gridsOverwriting;
     }
+    /**
+     * Export all information used (params) in a new json object
+     * @param bands object
+     * @param detectors object
+     * @return jsonobject
+     */
+    public JSONObject createConfig(List<BandInfo> bands, List<DetectorInfo> detectors) throws IOException, Sen2VMException
+    {
+        JSONObject objJson = new JSONObject();
 
+
+        // add info from param parameters
+        List<String> detectors_list_json = new ArrayList<String>();
+        for (DetectorInfo detectorInfo: detectors)
+        {
+            detectors_list_json.add(detectorInfo.getName());
+        }
+
+        List<String> bands_list_json = new ArrayList<String>();
+        for (BandInfo bandInfo: bands)
+        {
+            bands_list_json.add(bandInfo.getNameWithB());
+        }
+
+        objJson.put("detectors", detectors_list_json);
+        objJson.put("bands", bands_list_json);
+
+        objJson.put("nb_cache_size", this.nbCacheSize);
+        objJson.put("grids_overwriting", this.gridsOverwriting);
+
+        return objJson;
+    }
 }

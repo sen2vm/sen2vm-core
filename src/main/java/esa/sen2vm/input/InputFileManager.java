@@ -34,7 +34,7 @@ import esa.sen2vm.exception.Sen2VMException;
  */
 public class InputFileManager
 {
-    private static final Logger LOGGER = Logger.getLogger(Params.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(InputFileManager.class.getName());
 
 
     /**
@@ -43,7 +43,7 @@ public class InputFileManager
      * @param schemaStream input stream containing the JSON schema to respect (not null at this stage)
      * @throws Sen2VMException if schemas are not validated
      */
-    public void check_schema(String filepath, InputStream schemaStream) throws Sen2VMException
+    public void checkSchema(String filepath, InputStream schemaStream) throws Sen2VMException
     {
         try (InputStream jsonStream = new FileInputStream(filepath))
         {

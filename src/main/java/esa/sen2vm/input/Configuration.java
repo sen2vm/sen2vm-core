@@ -29,7 +29,6 @@ import org.json.JSONObject;
 import org.json.JSONTokener;
 
 import esa.sen2vm.enums.BandInfo;
-
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.PathUtils;
 import esa.sen2vm.utils.Sen2VMConstants;
@@ -187,7 +186,7 @@ public class Configuration extends InputFileManager
             throw new Sen2VMException("Impossible to find the JSON schema for configuration file: " + Sen2VMConstants.JSON_SCHEMA_CONFIG);
         }
         // Check if the JSON file is correct
-        check_schema(this.configPath, schemaStream);
+        checkSchema(this.configPath, schemaStream);
         parse(this.configPath);
     }
 
@@ -454,5 +453,56 @@ public class Configuration extends InputFileManager
     public boolean getIgnoreInsRawShifts()
     {
        return this.ignoreInsRawShifts;
+    }
+
+    /**
+     * Export all information used (from config) in a new json object
+     * @return jsonobject
+     * @throws Sen2VMException 
+     * @throws JSONException 
+     */
+    public JSONObject createConfig() throws JSONException, Sen2VMException
+    {
+        JSONObject objJson = new JSONObject();
+
+        // add info from config parameters
+        objJson.put("l1b_product", this.getDatastripFilePath());
+        objJson.put("gipp_folder", this.getGippFolder());
+        objJson.put("gipp_version_check", this.getGippVersionCheck());
+
+        JSONObject dem = new JSONObject();
+        dem.put("dem_path", this.getDem());
+        dem.put("has_overlapping_pixels", this.getDemHasOverlappingPixels());
+        objJson.put("dem", dem);
+
+        objJson.put("geoid", this.getGeoid());
+        objJson.put("iers", this.getIers());
+        objJson.put("operation", this.getOperation());
+        objJson.put("deactivate_available_refining", this.getDeactivateRefining());
+        objJson.put("deactivate_ins_raw_shift",this.getIgnoreInsRawShifts());
+
+        JSONObject steps = new JSONObject();
+        steps.put("10m_bands", this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B02")));
+        steps.put("20m_bands", this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B05")));
+        steps.put("60m_bands", this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B01")));
+        objJson.put("steps", steps);
+
+        if (this.getOperation().equals(Sen2VMConstants.DIRECT))
+        {
+            objJson.put("export_alt", this.getExportAlt());
+        }
+        else
+        {
+            JSONObject inverse = new JSONObject();
+            inverse.put("ul_x", this.getInverseLocBound()[0]);
+            inverse.put("ul_y", this.getInverseLocBound()[1]);
+            inverse.put("lr_x", this.getInverseLocBound()[2]);
+            inverse.put("lr_y", this.getInverseLocBound()[3]);
+            inverse.put("referential", this.getInverseLocReferential());
+            inverse.put("output_folder", this.getInverseLocOutputFolder());
+            objJson.put("inverse_location_additional_info", inverse);
+        }
+
+        return objJson;
     }
 }

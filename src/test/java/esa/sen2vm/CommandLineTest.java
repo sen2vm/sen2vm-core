@@ -39,6 +39,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -849,12 +850,53 @@ public class CommandLineTest {
         assertTrue(Files.exists(orekitDataPath.resolve("test.txt")));
     }
 
+    // Force all fields of the schemas as mandatory to check that full config is exported
+    private static void makeAllFieldsRequired(JSONObject schema)
+    {
+        if (!"object".equals(schema.optString("type")))
+        {
+            return;
+        }
+
+        JSONObject properties = schema.optJSONObject("properties");
+
+        if (properties == null)
+        {
+            return;
+        }
+
+        JSONArray required = new JSONArray();
+
+        for(String key : properties.keySet())
+        {
+            // Make property mandatory
+            required.put(key);
+
+            // Process nested objects
+            JSONObject propertySchema = properties.getJSONObject(key);
+
+            makeAllFieldsRequired(propertySchema);
+        }
+
+        schema.put("required", required);
+    }
+
+    private static void removeRequired(JSONArray required, String field)
+    {
+        for (int i = 0; i < required.length(); i++)
+        {
+            if (field.equals((required.getString(i))))
+            {
+                required.remove(i);
+                break;
+            }
+        }
+    }
+
     @Test
     void testWriteInfoJsonSchema(@TempDir Path tempDir) throws Exception
     {
         Configuration config = new Configuration("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json");
-
-        // Initialize the parameters with the command line
         Params params = new Params("src/test/resources/params.json");
 
         List<BandInfo> bands = Sen2VM.readBands(params);
@@ -865,19 +907,28 @@ public class CommandLineTest {
         // Generate JSON file
         outputManager.writeInfoJson(
             config,
+            params,
             bands,
             detectors,
             tempDir.toString());
 
-        // Find generated JSON file
-        File[] jsonFiles = tempDir.toFile().listFiles(
+        // Find generated JSON files
+        File[] jsonConfigFiles = tempDir.toFile().listFiles(
             (dir,name) -> name.startsWith("configuration_")
                             && name.endsWith(".json")
         );
+        assertNotNull(jsonConfigFiles);
+        assertEquals(1, jsonConfigFiles.length);
 
-        assertNotNull(jsonFiles);
-        assertEquals(1, jsonFiles.length);
+        // Find generated JSON file
+        File[] jsonParamsFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("params_")
+                            && name.endsWith(".json")
+        );
+        assertNotNull(jsonParamsFiles);
+        assertEquals(1, jsonParamsFiles.length);
 
+        
         // Load JSON Schema
         try (InputStream configStream = getClass().getResourceAsStream("/schema_config.json");
             InputStream paramsStream = getClass().getResourceAsStream("/schema_params.json"))
@@ -889,31 +940,101 @@ public class CommandLineTest {
             JSONObject configSchema = new JSONObject(new JSONTokener(configStream));
             JSONObject paramsSchema = new JSONObject(new JSONTokener(paramsStream));
 
-            // Add params schema to configuration schema
-            configSchema.getJSONObject("properties").put("params", paramsSchema);
-
-            // Make params mandatory
-            JSONArray required = configSchema.optJSONArray("required");
-
-            if (required == null)
+            makeAllFieldsRequired(paramsSchema);
+            makeAllFieldsRequired(configSchema);
+            JSONArray configRequired = configSchema.getJSONArray("required");
+            if (Sen2VMConstants.DIRECT.equals(config.getOperation()))
             {
-                required = new JSONArray();
-                configSchema.put("required", required);
+                removeRequired(configRequired, "inverse_location_additional_info");
+            }
+            else
+            {
+                removeRequired(configRequired,"export_alt");
             }
 
-            required.put("params");
-
-            // Validate generated JSON
-
-            try (InputStream combinedSchemaStream = new ByteArrayInputStream(configSchema.toString().getBytes(StandardCharsets.UTF_8)))
+            try (InputStream configSchemaStream = new ByteArrayInputStream(configSchema.toString().getBytes(StandardCharsets.UTF_8)))
             {
                 InputFileManager inputManager = new InputFileManager();
 
                 assertDoesNotThrow(() ->
-                    inputManager.check_schema(jsonFiles[0].getAbsolutePath(),
-                    combinedSchemaStream)
+                    inputManager.checkSchema(jsonConfigFiles[0].getAbsolutePath(),
+                    configSchemaStream)
                 );
-            };
+            }
+
+            try (InputStream paramsSchemaStream = new ByteArrayInputStream(paramsSchema.toString().getBytes(StandardCharsets.UTF_8)))
+            {
+                InputFileManager inputManager = new InputFileManager();
+
+                assertDoesNotThrow(() ->
+                    inputManager.checkSchema(jsonParamsFiles[0].getAbsolutePath(),
+                    paramsSchemaStream)
+                );
+            }
         }
+    }
+
+    @Test
+    void testWriteInfoJsonExistingFiles(@TempDir Path tempDir) throws Exception
+    {
+        Configuration config = new Configuration("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json");
+        Params params = new Params("src/test/resources/params.json");
+
+        List<BandInfo> bands = Sen2VM.readBands(params);
+        List<DetectorInfo> detectors = Sen2VM.readDetectors(params);
+
+        OutputFileManager outputManager = new OutputFileManager();
+
+        // First execution
+        outputManager.writeInfoJson(config,params,bands,detectors,tempDir.toString());
+
+        // Second execution
+        outputManager.writeInfoJson(config,params,bands,detectors,tempDir.toString());
+
+        // Find generated JSON files
+        File[] jsonConfigFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("configuration_")
+                            && name.endsWith(".json")
+        );
+        File[] jsonParamsFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("params_")
+                            && name.endsWith(".json")
+        );
+
+        assertNotNull(jsonConfigFiles);
+        assertNotNull(jsonParamsFiles);
+        assertEquals(2, jsonConfigFiles.length);
+        assertEquals(2, jsonParamsFiles.length);
+
+        for (File configFile : jsonConfigFiles)
+        {
+            String suffix = configFile.getName().substring("configuration_".length());
+
+            Path correspondingParams = tempDir.resolve("params_" + suffix);
+
+            assertTrue(Files.exists(correspondingParams), "Missing corresponding params file for " + configFile.getName());
+        }
+    }
+
+    @Test
+    void testGetAvailabeFileNames(@TempDir Path tempDir) throws IOException
+    {
+        String date = "20270325T030303";
+
+        // Force first collision
+        Files.createFile(Paths.get(OutputFileManager.getAvailableFileNames(tempDir.toString(),date)[0]));
+
+        // Force second collision
+        Files.createFile(Paths.get(OutputFileManager.getAvailableFileNames(tempDir.toString(),date)[0]));
+
+        // Force first collision
+        String[] outputnames = OutputFileManager.getAvailableFileNames(tempDir.toString(),date);
+
+        assertEquals(tempDir.resolve("configuration_" + date + "_2.json").toString(),
+         outputnames[0]);
+
+        assertEquals(tempDir.resolve("params_" + date + "_2.json").toString(),
+         outputnames[1]);
+
     }
 }
