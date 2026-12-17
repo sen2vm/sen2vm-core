@@ -357,7 +357,7 @@ public class Sen2VM
     }
 
 
-    private static List<DetectorInfo> readDetectors(Params params)
+    static List<DetectorInfo> readDetectors(Params params)
     {
         List<DetectorInfo> detectors = DetectorInfo.getAllDetectorInfo();
 
@@ -369,7 +369,7 @@ public class Sen2VM
         return detectors;
     }
 
-    private static List<BandInfo> readBands(Params params)
+    static List<BandInfo> readBands(Params params)
     {
         List<BandInfo> bands = BandInfo.getAllBandInfo();
         if (params != null && !params.getBandsList().isEmpty())

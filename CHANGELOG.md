@@ -10,7 +10,7 @@
 
 * Fix:
 
-  *  
+  * Add new CI tests (for example, #35)
 
 * Feature:
 

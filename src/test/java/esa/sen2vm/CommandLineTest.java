@@ -21,10 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONTokener;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
@@ -33,15 +39,21 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
 import javax.xml.bind.JAXBException;
 
+import esa.sen2vm.enums.BandInfo;
+import esa.sen2vm.enums.DetectorInfo;
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
+import esa.sen2vm.input.Configuration;
+import esa.sen2vm.input.InputFileManager;
 import esa.sen2vm.input.Params;
 import esa.sen2vm.input.datastrip.DataStripManager;
+import esa.sen2vm.output.OutputFileManager;
 
 public class CommandLineTest {
     
@@ -837,4 +849,70 @@ public class CommandLineTest {
         assertTrue(Files.exists(orekitDataPath.resolve("test.txt")));
     }
 
+    @Test
+    void testWriteInfoJsonSchema(@TempDir Path tempDir) throws Exception
+    {
+        Configuration config = new Configuration("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json");
+
+        // Initialize the parameters with the command line
+        Params params = new Params("src/test/resources/params.json");
+
+        List<BandInfo> bands = Sen2VM.readBands(params);
+        List<DetectorInfo> detectors = Sen2VM.readDetectors(params);
+
+        OutputFileManager outputManager = new OutputFileManager();
+
+        // Generate JSON file
+        outputManager.writeInfoJson(
+            config,
+            bands,
+            detectors,
+            tempDir.toString());
+
+        // Find generated JSON file
+        File[] jsonFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("configuration_")
+                            && name.endsWith(".json")
+        );
+
+        assertNotNull(jsonFiles);
+        assertEquals(1, jsonFiles.length);
+
+        // Load JSON Schema
+        try (InputStream configStream = getClass().getResourceAsStream("/schema_config.json");
+            InputStream paramsStream = getClass().getResourceAsStream("/schema_params.json"))
+        {
+            assertNotNull(configStream);
+            assertNotNull(paramsStream);
+
+            JSONObject configSchema = new JSONObject(new JSONObject(configStream));
+            JSONObject paramsSchema = new JSONObject(new JSONObject(paramsStream));
+
+            // Add params schema to configuration schema
+            configSchema.put("params", paramsSchema);
+
+            // Make params mandatory
+            JSONArray required = configSchema.optJSONArray("required");
+
+            if (required == null)
+            {
+                required = new JSONArray();
+                configSchema.put("required", required);
+            }
+
+            required.put("params");
+
+            // Validate generated JSON
+
+            try (InputStream combinedSchemaStream = new ByteArrayInputStream(configSchema.toString().getBytes(StandardCharsets.UTF_8)))
+            {
+                InputFileManager inputManager = new InputFileManager();
+
+                assertDoesNotThrow(() ->
+                    inputManager.check_schema(jsonFiles[0].getAbsolutePath(),
+                    combinedSchemaStream)
+                );
+            };
+        }
+    }
 }

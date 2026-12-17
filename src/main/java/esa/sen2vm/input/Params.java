@@ -137,10 +137,8 @@ public class Params extends InputFileManager
            throw new Sen2VMException("Impossible to find the JSON schema for parameters file: " + Sen2VMConstants.JSON_SCHEMA_PARAMS);
         }
 
-        if(check_schema(paramPath, schemaParamStream))
-        {
-            parse(paramPath);
-        }
+        check_schema(paramPath, schemaParamStream);
+        parse(paramPath);
     }
 
     /**

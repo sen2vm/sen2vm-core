@@ -187,10 +187,8 @@ public class Configuration extends InputFileManager
             throw new Sen2VMException("Impossible to find the JSON schema for configuration file: " + Sen2VMConstants.JSON_SCHEMA_CONFIG);
         }
         // Check if the JSON file is correct
-        if(check_schema(this.configPath, schemaStream))
-        {
-            parse(this.configPath);
-        }
+        check_schema(this.configPath, schemaStream);
+        parse(this.configPath);
     }
 
     /**
