@@ -43,6 +43,7 @@ jobs:
               --ExecutePreprocessor.timeout=1800
           done
   deploy-version:
+    needs: test-notebooks
     if: startsWith(github.ref, 'refs/tags/')
     name: Deploy
     runs-on: ubuntu-latest
@@ -61,10 +62,104 @@ jobs:
         run: |
           java -version
           mvn -version
+
+      - name: Validate CHANGELOG
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          TAG_NAME="${GITHUB_REF_NAME}"
+          CHANGELOG="CHANGELOG.md"
+
+          if [[ ! "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG_NAME' does not follow SemVer format. No artifact released."
+            exit 1
+          fi
+
+          if [[ ! -f "$CHANGELOG" ]]; then
+            echo "::error::CHANGELOG.md not found"
+            exit 1
+          fi
+
+          # Expected version header: N.N.N (YYYY-MM-DD)
+          HEADER_REGEX='^(##[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+) \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$'
+
+          # Validate all version headers
+          # Ignore "Merged in main"
+          while IFS= read -r line; do
+
+            # Only check lines beginning with a version number
+            if [[ "$line" =~ ^##[[:space:]]+[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+
+              if [[ ! "$line" =~ $HEADER_REGEX ]]; then
+                echo "::error::Invalid CHANGELOG header: $line"
+                exit 1
+              fi
+            fi
+          done < "$CHANGELOG"
+
+          # Check that the release version exists exactly once
+          MATCH_COUNT=$(grep -Ec "^##[[:space:]]+${TAG_NAME//./\\.} \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$" "$CHANGELOG" || true)
+
+          if [[ "$MATCH_COUNT" -ne 1 ]]; then
+            echo "::error::Expected exactly one CHANGELOG entry for $TAG_NAME, found $MATCH_COUNT"
+            exit 1
+          fi
+
+
+          echo "CHANGELOG validation successful for $TAG_NAME"
+
+      - name: Generate release notes from CHANGELOG
+        shell: bash
+        run: |
+          set -euo pipefail
+          
+          TAG_NAME="${GITHUB_REF_NAME}"
+          CHANGELOG="CHANGELOG.md"
+          
+          awk -v version="$TAG_NAME" '
+          {          
+            
+            line = $0
+
+            # Remove Markdown heading prefix
+            sub(/^#+[[:space:]]+/, "", line)
+
+            # Detect version headers
+            if (line ~ /^[0-9]+\.[0-9]+\.[0-9]+ \([0-9]{4}-[0-9]{2}-[0-9]{2}\)$/)
+            {
+              split(line, parts, " ")
+
+              # Stop at next version header
+              if (found) {
+                exit
+              }
+
+              if (parts[1] == version) {
+                found = 1
+              }
+
+              next
+            }
+
+            # Copy release notes
+            if (found) {
+              print
+            }
+          }
+          ' "$CHANGELOG" > release-notes.md
+
+          if [[ ! -s release-notes.md ]] ||
+              ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::No release notes found for $TAG_NAME"
+            exit 1
+          fi
+
+          echo "Release notes successfully generated for $TAG_NAME"
       - name: Deploy
         run: |
           TAG_NAME=${GITHUB_REF##*/}
-          if [[ "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ; then
+          if [[ "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             PROJECT_VERSION=$(mvn $MAVEN_CLI_OPTS help:evaluate -Dexpression=project.version -q -DforceStdout)
             if [[ "$TAG_NAME" != "$PROJECT_VERSION" ]] ; then
                 echo "ERROR: the tag name ($TAG_NAME) doesn't match the project version ($PROJECT_VERSION) stated in the pom.xml file">&2
@@ -75,7 +170,68 @@ jobs:
                 -Dmaven.repository.target=${{ github.repository }}
           else
             echo "Tag '$TAG_NAME' does not follow SemVer format. No artifact released."
+            exit 1
           fi
         env:
           MAVEN_USERNAME: ${{ secrets.actor }}
           MAVEN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload release JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sen2vm-release-jar
+          path: target/*.jar
+          if-no-files-found: error
+      - name: Upload release notes
+        uses: actions/upload-artifact@v4
+        with:
+          name: sen2vm-release-notes
+          path: release-notes.md
+          if-no-files-found: error
+  github-release:
+    name: Publish GitHub Release
+    needs: deploy-version
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release JAR
+        uses: actions/download-artifact@v4
+        with:
+          name: sen2vm-release-jar
+          path: release-artifacts
+
+      - name: Download releas notes
+        uses: actions/download-artifact@v4
+        with:
+          name: sen2vm-release-notes
+          path: release-artifacts
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          TAG_NAME="${GITHUB_REF_NAME}"
+
+          if [[ ! "$TAG_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$  ]]; then
+            echo "Invalid release tag: $TAG_NAME" >&2
+            exit 1
+          fi
+
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release already exists."
+            exit 0
+          fi
+
+          gh release create "$TAG_NAME" \
+            release-artifacts/*.jar \
+            --title "Sen2VM ${TAG_NAME}" \
+            --notes-file release-artifacts/release-notes.md \
+            --verify-tag
