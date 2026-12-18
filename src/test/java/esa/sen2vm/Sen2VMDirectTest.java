@@ -154,10 +154,10 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"01"};
         String[] bands = new String[]{"B01"};
-        String GIPP_archive = "src/test/resources/tests/data/archive_GIPP/";
-        String GIPP_2 = "src/test/resources/tests/data/test_GIPP/";
-        File gippDir= new File(GIPP_2);
-        File sourceArchive= new File(GIPP_archive);
+        String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
+        String gipp2 = "src/test/resources/tests/data/test_GIPP/";
+        File gippDir= new File(gipp2);
+        File sourceArchive= new File(gippArchive);
         if(Files.exists(gippDir.toPath()))
         {
 
@@ -169,7 +169,7 @@ public class Sen2VMDirectTest
             Config.copyFolder(sourceArchive,gippDir,true);
             String nameTest = "testDirectLoc";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
+            String config = Config.configAutoGippSelection(configTmpDirectTDS1, gipp2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             LOGGER.info("config: "+config);
@@ -193,10 +193,10 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"01"};
         String[] bands = new String[]{"B01"};
-        String GIPP_archive = "src/test/resources/tests/data/archive_GIPP/";
-        String GIPP_2 = "src/test/resources/tests/data/test_GIPP/";
-        File gippDir= new File(GIPP_2);
-        File sourceArchive= new File(GIPP_archive);
+        String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
+        String gipp2 = "src/test/resources/tests/data/test_GIPP/";
+        File gippDir= new File(gipp2);
+        File sourceArchive= new File(gippArchive);
         if(Files.exists(gippDir.toPath()))
         {
             Config.deleteDirectory(gippDir);
@@ -206,21 +206,21 @@ public class Sen2VMDirectTest
         {
             Config.copyFolder(sourceArchive,gippDir,true);
 
-            File fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.xml");
+            File fileToRemove = new File(gipp2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.xml");
             LOGGER.info("File to remove: " + fileToRemove.toString());
             fileToRemove.delete();
 
-            fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.tar.gz");
+            fileToRemove = new File(gipp2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.tar.gz");
             LOGGER.info("File to remove: " + fileToRemove.toString());
             fileToRemove.delete();
 
-            fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_BLINDP_MPC__20150605T094736_V20150622T000000_21000101T000000_B00/S2A_OPER_GIP_BLINDP_MPC__20150605T094736_V20150622T000000_21000101T000000_B00.DBL");
+            fileToRemove = new File(gipp2 + "S2A_OPER_GIP_BLINDP_MPC__20150605T094736_V20150622T000000_21000101T000000_B00/S2A_OPER_GIP_BLINDP_MPC__20150605T094736_V20150622T000000_21000101T000000_B00.DBL");
             LOGGER.info("File to remove: " + fileToRemove.toString());
             fileToRemove.delete();
 
             String nameTest = "testDirectLoc";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, false, outputDir);
+            String config = Config.configAutoGippSelection(configTmpDirectTDS1, gipp2, false, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             LOGGER.info("config: "+config);
@@ -244,10 +244,10 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"01"};
         String[] bands = new String[]{"B01"};
-        String GIPP_archive = "src/test/resources/tests/data/archive_GIPP/";
-        String GIPP_2 = "src/test/resources/tests/data/test_GIPP/";
-        File gippDir= new File(GIPP_2);
-        File sourceArchive= new File(GIPP_archive);
+        String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
+        String gipp2 = "src/test/resources/tests/data/test_GIPP/";
+        File gippDir= new File(gipp2);
+        File sourceArchive= new File(gippArchive);
         if(Files.exists(gippDir.toPath()))
         {
 
@@ -259,12 +259,12 @@ public class Sen2VMDirectTest
         {
             Config.copyFolder(sourceArchive,gippDir,true);
             // remove a listed GIPP to check a test failure
-            File fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_VIEDIR_SPS__20150731T092207_V20150703T000000_21000101T000000_B01.tar.gz");
+            File fileToRemove = new File(gipp2 + "S2A_OPER_GIP_VIEDIR_SPS__20150731T092207_V20150703T000000_21000101T000000_B01.tar.gz");
             LOGGER.info("File to remove: "+fileToRemove.toString());
             fileToRemove.delete();
             String nameTest = "testDirectLoc";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
+            String config = Config.configAutoGippSelection(configTmpDirectTDS1, gipp2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             LOGGER.info("config: "+config);
@@ -290,10 +290,10 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"01"};
         String[] bands = new String[]{"B01"};
-        String GIPP_archive = "src/test/resources/tests/data/archive_GIPP/";
-        String GIPP_2 = "src/test/resources/tests/data/test_GIPP/";
-        File gippDir= new File(GIPP_2);
-        File sourceArchive= new File(GIPP_archive);
+        String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
+        String gipp2 = "src/test/resources/tests/data/test_GIPP/";
+        File gippDir= new File(gipp2);
+        File sourceArchive= new File(gippArchive);
         if(Files.exists(gippDir.toPath()))
         {
 
@@ -306,22 +306,22 @@ public class Sen2VMDirectTest
             Config.copyFolder(sourceArchive,gippDir,true);
 
             // remove a listed GIPP to check a test failure
-            File fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.xml");
+            File fileToRemove = new File(gipp2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.xml");
             LOGGER.info("File to remove: "+fileToRemove.toString());
             fileToRemove.delete();
 
-            fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.tar.gz");
+            fileToRemove = new File(gipp2 + "S2A_OPER_GIP_SPAMOD_MPC__20210419T000024_V20210421T233000_21000101T000000_B00.tar.gz");
             LOGGER.info("File to remove: "+fileToRemove.toString());
             fileToRemove.delete();
 
-            fileToRemove = new File(GIPP_2 + "S2A_OPER_GIP_SPAMOD_MPC__20220120T000025_V20220125T022000_21000101T000000_B00.tar.gz");
+            fileToRemove = new File(gipp2 + "S2A_OPER_GIP_SPAMOD_MPC__20220120T000025_V20220125T022000_21000101T000000_B00.tar.gz");
             LOGGER.info("File to remove: "+fileToRemove.toString());
             fileToRemove.delete();
 
 
             String nameTest = "testDirectLoc";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
+            String config = Config.configAutoGippSelection(configTmpDirectTDS1, gipp2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             LOGGER.info("config: "+config);
@@ -345,13 +345,13 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"01"};
         String[] bands = new String[]{"B01"};
-        String GIPP_2 = "src/test/resources/tests/data/GIPP/";
+        String gipp2 = "src/test/resources/tests/data/GIPP/";
 
         try
         {
             String nameTest = "testDirectGipp";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
+            String config = Config.configAutoGippSelection(configTmpDirectTDS1, gipp2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -407,13 +407,13 @@ public class Sen2VMDirectTest
 
         try
         {
-            String nameTest_ref = "testDirectIers_ref";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.DIRECT);
-            String iers_ref = "src/test/resources/tests/data/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt";
-            String config_ref = Config.configIERS(configTmpDirectTDS1, outputDir_ref, iers_ref);
-            String param_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
-            String[] args_ref = {"-c", config_ref, "-p", param_ref};
-            Sen2VM.main(args_ref);
+            String nameTestRef = "testDirectIers_ref";
+            String outputDirRef = Config.createTestDir(Config.TDS.TDS1, nameTestRef, Sen2VMConstants.DIRECT);
+            String iersRef = "src/test/resources/tests/data/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt";
+            String configRef = Config.configIERS(configTmpDirectTDS1, outputDirRef, iersRef);
+            String paramRef = Config.changeParams(paramTmp, detectors, bands, outputDirRef);
+            String[] argsRef = {"-c", configRef, "-p", paramRef};
+            Sen2VM.main(argsRef);
 
             String nameTest = "testDirectIers_test";
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
@@ -422,7 +422,7 @@ public class Sen2VMDirectTest
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
 
-            Utils.verifyDirectLoc(config, outputDir_ref);
+            Utils.verifyDirectLoc(config, outputDirRef);
         } catch (Sen2VMException e) {
             LOGGER.warning(e.getMessage());
             e.printStackTrace();
@@ -442,23 +442,23 @@ public class Sen2VMDirectTest
         try
         {
             String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_1", Sen2VMConstants.DIRECT);
-            String[] detectors_order_1 = new String[]{"01", "02"};
-            String[] bands_order_1 = new String[]{"B01", "B02"};
-            String config_order_1 = Config.config(configTmpDirectTDS1, outputDir1, stepBand10m, Sen2VMConstants.DIRECT, false);
-            String param_order_1 = Config.changeParams(paramTmp, detectors_order_1, bands_order_1, outputDir1);
-            String[] args_order_1 = {"-c", config_order_1, "-p", param_order_1};
-            Sen2VM.main(args_order_1);
+            String[] detectorsOrder1 = new String[]{"01", "02"};
+            String[] bandsOrder1 = new String[]{"B01", "B02"};
+            String configOrder1 = Config.config(configTmpDirectTDS1, outputDir1, stepBand10m, Sen2VMConstants.DIRECT, false);
+            String paramOrder1 = Config.changeParams(paramTmp, detectorsOrder1, bandsOrder1, outputDir1);
+            String[] argsOrder1 = {"-c", configOrder1, "-p", paramOrder1};
+            Sen2VM.main(argsOrder1);
 
             String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_2", Sen2VMConstants.DIRECT);
-            String[] detectors_order_2 = new String[]{"02", "01"};
-            String[] bands_order_2 = new String[]{"B02", "B01"};
-            String config_order_2 = Config.config(configTmpDirectTDS1, outputDir2, stepBand10m, Sen2VMConstants.DIRECT, false);
-            String param_order_2 = Config.changeParams(paramTmp, detectors_order_2, bands_order_2, outputDir2);
-            String[] args_order_2 = {"-c", config_order_2, "-p", param_order_2};
-            Sen2VM.main(args_order_2);
+            String[] detectorsOrder2 = new String[]{"02", "01"};
+            String[] bandsOrder2 = new String[]{"B02", "B01"};
+            String configOrder2 = Config.config(configTmpDirectTDS1, outputDir2, stepBand10m, Sen2VMConstants.DIRECT, false);
+            String paramOrder2 = Config.changeParams(paramTmp, detectorsOrder2, bandsOrder2, outputDir2);
+            String[] argsOrder2 = {"-c", configOrder2, "-p", paramOrder2};
+            Sen2VM.main(argsOrder2);
 
-            Utils.verifyDirectLoc(config_order_2, outputDir1);
-            Utils.verifyDirectLoc(config_order_1, outputDir2);
+            Utils.verifyDirectLoc(configOrder2, outputDir1);
+            Utils.verifyDirectLoc(configOrder1, outputDir2);
         } catch (Sen2VMException e) {
             LOGGER.warning(e.getMessage());
             e.printStackTrace();
@@ -480,12 +480,12 @@ public class Sen2VMDirectTest
 
         try
         {
-            String nameTest_ref = "testDirectDem_ref";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.DIRECT);
-            String config_ref = Config.config(configTmpDirectTDS1, outputDir_ref, stepBand10m, Sen2VMConstants.DIRECT, false);
-            String params_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
-            String[] args_ref = {"-c", config_ref, "-p", params_ref};
-            Sen2VM.main(args_ref);
+            String nameTestRef = "testDirectDem_ref";
+            String outputDirRef = Config.createTestDir(Config.TDS.TDS1, nameTestRef, Sen2VMConstants.DIRECT);
+            String configRef = Config.config(configTmpDirectTDS1, outputDirRef, stepBand10m, Sen2VMConstants.DIRECT, false);
+            String paramsRef = Config.changeParams(paramTmp, detectors, bands, outputDirRef);
+            String[] argsRef = {"-c", configRef, "-p", paramsRef};
+            Sen2VM.main(argsRef);
 
             for (String testDem : testsDem)
             {
@@ -495,7 +495,7 @@ public class Sen2VMDirectTest
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
                 Sen2VM.main(args);
-                Utils.verifyDirectLoc(config, outputDir_ref);
+                Utils.verifyDirectLoc(config, outputDirRef);
             }
         } catch (Sen2VMException e) {
             LOGGER.warning(e.getMessage());
@@ -518,11 +518,11 @@ public class Sen2VMDirectTest
 
         try
         {
-            String nameTest_ref = "COPERNICUS_DEM";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.DIRECT);
-            String config_ref = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTest_ref, true, outputDir_ref);
-            String params_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
-            String[] args_ref = {"-c", config_ref, "-p", params_ref};
+            String nameTestRef = "COPERNICUS_DEM";
+            String outputDirRef = Config.createTestDir(Config.TDS.TDS1, nameTestRef, Sen2VMConstants.DIRECT);
+            String configRef = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTestRef, true, outputDir_ref);
+            String paramsRef = Config.changeParams(paramTmp, detectors, bands, outputDirRef);
+            String[] args_ref = {"-c", configRef, "-p", paramsRef};
             Sen2VM.main(args_ref);
 
             for (String testDem : testsDem)
@@ -533,7 +533,7 @@ public class Sen2VMDirectTest
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
                 Sen2VM.main(args);
-                Utils.verifyDirectLoc(config, outputDir_ref);
+                Utils.verifyDirectLoc(config, outputDirRef);
             }
 
         } catch (Sen2VMException e) {
@@ -605,13 +605,13 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"05"};
         String[] bands = new String[]{"B01"};
-        String GIPP_2 = "src/test/resources/tests/data/GIPP_noPRDLOC/";
+        String gipp2 = "src/test/resources/tests/data/GIPP_noPRDLOC/";
 
         try
         {
             String nameTest = "testDirectGippNoPrdlocError";
             String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelectionWithRawShift(configTmpDirectTDS2, GIPP_2, true, outputDir, false);
+            String config = Config.configAutoGippSelectionWithRawShift(configTmpDirectTDS2, gipp2, true, outputDir, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -634,13 +634,13 @@ public class Sen2VMDirectTest
     {
         String[] detectors = new String[]{"05"};
         String[] bands = new String[]{"B01"};
-        String GIPP_2 = "src/test/resources/tests/data/GIPP_noPRDLOC/";
+        String gipp2 = "src/test/resources/tests/data/GIPP_noPRDLOC/";
 
         try
         {
             String nameTest = "testDirectGippNoPrdlocNoError";
             String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, Sen2VMConstants.DIRECT);
-            String config = Config.configAutoGippSelectionWithRawShift(configTmpDirectTDS2, GIPP_2, true, outputDir, true);
+            String config = Config.configAutoGippSelectionWithRawShift(configTmpDirectTDS2, gipp2, true, outputDir, true);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);

@@ -43,6 +43,7 @@ public class Configuration extends InputFileManager
     // This should match src/main/resources/schema_config.json
     public final class ConfigJsonKeys
     {
+        private ConfigJsonKeys(){};
         public static final String L1B_PRODUCT = "l1b_product";
         public static final String GIPP_FOLDER = "gipp_folder";
         public static final String GIPP_VERSION_CHECK = "gipp_version_check";

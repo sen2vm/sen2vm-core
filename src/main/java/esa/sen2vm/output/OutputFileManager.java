@@ -330,14 +330,12 @@ public class OutputFileManager
         try (FileWriter writerConfig = new FileWriter(outputNames[0], false))
         {
             writerConfig.write(configObjJson.toString());
-            writerConfig.close();
         }
 
         // Write params file
         try (FileWriter writerParams = new FileWriter(outputNames[1], false))
         {
             writerParams.write(paramsObjJson.toString());
-            writerParams.close();
         }
     }
 }

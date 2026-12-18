@@ -44,6 +44,7 @@ public class Params extends InputFileManager
     // This should match src/main/resources/schema_params.json
     public final class ParamsJsonKeys
     {
+        private ParamsJsonKeys(){};
         public static final String DETECTORS_LIST = "detectors";
         public static final String BANDS_LIST = "bands";
         public static final String NB_CACHE_SIZE = "nb_cache_size";
