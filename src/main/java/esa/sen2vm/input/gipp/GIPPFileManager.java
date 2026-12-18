@@ -249,7 +249,7 @@ public class GIPPFileManager
                                 }
                                 catch(IOException e)
                                 {
-                                    LOGGER.warning("The targz extraction of GIPP has failed: " + file.toString() + "; " + e.getMessage() + ";" e.getCause());
+                                    LOGGER.warning("The targz extraction of GIPP has failed: " + file.toString() + "; " + e.getMessage() + ";" + e.getCause());
                                 }
                             }
                         }
