@@ -149,8 +149,7 @@ public class GIPPFileManager
                         }
                         catch(IOException e)
                         {
-                            LOGGER.warning("The targz extraction of GIPP has failed: "+file.toString());
-                            e.printStackTrace();
+                            LOGGER.warning("The targz extraction of GIPP has failed: " + file.toString() + " ; " + e.getMessage() + " ; " + e.getCause());
                         }
                     }
                     else if(validExtensions.stream().anyMatch(item -> item.contains(extension)))
@@ -250,8 +249,7 @@ public class GIPPFileManager
                                 }
                                 catch(IOException e)
                                 {
-                                    LOGGER.warning("The targz extraction of GIPP has failed: "+file.toString());
-                                    e.printStackTrace();
+                                    LOGGER.warning("The targz extraction of GIPP has failed: " + file.toString() + "; " + e.getMessage() + ";" e.getCause());
                                 }
                             }
                         }

@@ -370,8 +370,6 @@ public class Sen2VMInverseTest
         String[] detectors = {"08"};
         String[] bands = {"B01", "B02"};
         String[] testsDem = {"dem_1", "dem_2", "dem_3", "dem_4", "dem_5", "dem_6"};
-        // String[] bands = {"B01"};
-        // String[] testsDem = {"dem_4", "dem_5"};
         int stepBand10m = 6000;
 
 
