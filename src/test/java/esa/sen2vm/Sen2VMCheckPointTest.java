@@ -77,8 +77,8 @@ public class Sen2VMCheckPointTest
         try
         {
             String nameTest = "direct_first_line_" + Integer.toString(step);
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
-            String config = Config.config(configTmpDirect, outputDir, step, "direct", false);
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
+            String config = Config.config(configTmpDirect, outputDir, step, Sen2VMConstants.DIRECT, false);
             String param = Config.changeParams(paramTmp, new String[]{"01"}, new String[]{"B01"}, outputDir);
 
             Configuration configFile = new Configuration(config);

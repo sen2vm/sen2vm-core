@@ -18,8 +18,11 @@ package esa.sen2vm.input;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.util.logging.Logger;
+
 
 import org.everit.json.schema.Schema;
+import org.everit.json.schema.ValidationException;
 import org.everit.json.schema.loader.SchemaLoader;
 import org.json.JSONObject;
 import org.json.JSONTokener;
@@ -31,17 +34,17 @@ import esa.sen2vm.exception.Sen2VMException;
  */
 public class InputFileManager
 {
+    private static final Logger LOGGER = Logger.getLogger(InputFileManager.class.getName());
+
+
     /**
      * Check that file path respect a certain JSON schema
      * @param filepath path to the input JSON file to check
      * @param schemaStream input stream containing the JSON schema to respect (not null at this stage)
-     * @return true if the input file contains the required fields given by the JSON schema
-     *         and false if it doesn't
-     * @throws Sen2VMException
+     * @throws Sen2VMException if schemas are not validated
      */
-    public boolean check_schema(String filepath, InputStream schemaStream) throws Sen2VMException
+    public void checkSchema(String filepath, InputStream schemaStream) throws Sen2VMException
     {
-        boolean correct_schema = false;
         try (InputStream jsonStream = new FileInputStream(filepath))
         {
             JSONObject jsonSchema = new JSONObject(new JSONTokener(schemaStream));
@@ -50,13 +53,20 @@ public class InputFileManager
             JSONObject jsonObject = new JSONObject(new JSONTokener(jsonStream));
 
             schema.validate(jsonObject);
+        }
+        catch (ValidationException e)
+        {
+            // Display all schema violations
+            for (String message: e.getAllMessages())
+            {
+                LOGGER.severe(message);
+            }
 
-            correct_schema = true;
+            throw new Sen2VMException("Validation schema has failed for: " + filepath + ": " + e.getMessage(), e);
         }
         catch (Exception e)
         {
             throw new Sen2VMException("Validation schema has failed for: " + filepath + ": " + e.getMessage(), e);
         }
-        return correct_schema;
     }
 }

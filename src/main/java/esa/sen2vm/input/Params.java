@@ -28,6 +28,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
+import org.sxgeo.properties.SXGeoOptions;
 
 import esa.sen2vm.enums.BandInfo;
 import esa.sen2vm.enums.DetectorInfo;
@@ -39,6 +40,17 @@ import esa.sen2vm.utils.Sen2VMConstants;
  */
 public class Params extends InputFileManager
 {
+
+    // This should match src/main/resources/schema_params.json
+    public final class ParamsJsonKeys
+    {
+        private ParamsJsonKeys(){}
+        public static final String DETECTORS_LIST = "detectors";
+        public static final String BANDS_LIST = "bands";
+        public static final String NB_CACHE_SIZE = "nb_cache_size";
+        public static final String GRIDS_OVERWRITING = "grids_overwriting";
+    }
+
     /**
      * Get sen2VM logger
      */
@@ -57,7 +69,7 @@ public class Params extends InputFileManager
     /**
      * Integer of DEM cache size to overload default value of SXGEO
      */
-    public int nbCacheSize = 0;
+    public int nbCacheSize = SXGeoOptions.NB_CACHE_TILE;
 
     /**
      * Boolan to overwrite outputs grids and deactivating the check of already existing grids
@@ -137,10 +149,8 @@ public class Params extends InputFileManager
            throw new Sen2VMException("Impossible to find the JSON schema for parameters file: " + Sen2VMConstants.JSON_SCHEMA_PARAMS);
         }
 
-        if(check_schema(paramPath, schemaParamStream))
-        {
-            parse(paramPath);
-        }
+        checkSchema(paramPath, schemaParamStream);
+        parse(paramPath);
     }
 
     /**
@@ -156,7 +166,7 @@ public class Params extends InputFileManager
             JSONObject jsonObject = new JSONObject(new JSONTokener(fis));
             
             // Load detectors
-            JSONArray detectorsList = jsonObject.getJSONArray("detectors");
+            JSONArray detectorsList = jsonObject.getJSONArray(ParamsJsonKeys.DETECTORS_LIST);
             this.detectors = new ArrayList<DetectorInfo>();
             for(int i=0; i < detectorsList.length(); i++)
             {
@@ -164,7 +174,7 @@ public class Params extends InputFileManager
             }
 
             //Load bands
-            JSONArray bandList = jsonObject.getJSONArray("bands");            
+            JSONArray bandList = jsonObject.getJSONArray(ParamsJsonKeys.BANDS_LIST);            
             this.bands = new ArrayList<BandInfo>();
             for(int i=0; i<bandList.length(); i++)
             {
@@ -172,14 +182,14 @@ public class Params extends InputFileManager
             }
 
             // Optional parameters
-            if (jsonObject.has("nb_cache_size"))
+            if (jsonObject.has(ParamsJsonKeys.NB_CACHE_SIZE))
             {
-                this.nbCacheSize = jsonObject.getInt("nb_cache_size");
+                this.nbCacheSize = jsonObject.getInt(ParamsJsonKeys.NB_CACHE_SIZE);
             }
 
-            if (jsonObject.has("grids_overwriting"))
+            if (jsonObject.has(ParamsJsonKeys.GRIDS_OVERWRITING))
             {
-                this.gridsOverwriting = jsonObject.getBoolean("grids_overwriting");
+                this.gridsOverwriting = jsonObject.getBoolean(ParamsJsonKeys.GRIDS_OVERWRITING);
             }
         }
         catch (JSONException | IOException e)
@@ -215,5 +225,36 @@ public class Params extends InputFileManager
     {
         return gridsOverwriting;
     }
+    /**
+     * Export all information used (params) in a new json object
+     * @param bands object
+     * @param detectors object
+     * @return jsonobject
+     */
+    public JSONObject createConfig(List<BandInfo> bands, List<DetectorInfo> detectors)
+    {
+        JSONObject objJson = new JSONObject();
 
+
+        // add info from param parameters
+        List<String> detectorsListJson = new ArrayList<String>();
+        for (DetectorInfo detectorInfo: detectors)
+        {
+            detectorsListJson.add(detectorInfo.getName());
+        }
+
+        List<String> bandsListJson = new ArrayList<String>();
+        for (BandInfo bandInfo: bands)
+        {
+            bandsListJson.add(bandInfo.getNameWithB());
+        }
+
+        objJson.put(ParamsJsonKeys.DETECTORS_LIST, detectorsListJson);
+        objJson.put(ParamsJsonKeys.BANDS_LIST, bandsListJson);
+
+        objJson.put(ParamsJsonKeys.NB_CACHE_SIZE, this.nbCacheSize);
+        objJson.put(ParamsJsonKeys.GRIDS_OVERWRITING, this.gridsOverwriting);
+
+        return objJson;
+    }
 }

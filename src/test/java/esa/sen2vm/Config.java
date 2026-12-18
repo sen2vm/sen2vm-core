@@ -27,14 +27,14 @@ import java.io.File;
 import java.nio.file.Files;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import java.nio.file.Path;
-import java.io.IOException;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 
-import esa.sen2vm.input.Configuration;
+import esa.sen2vm.input.Configuration.ConfigJsonKeys;
+import esa.sen2vm.input.Params.ParamsJsonKeys;
 
 public class Config
 {
@@ -64,17 +64,17 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("l1b_product", l1b_product);
-        objJson.put("operation", operation);
-        objJson.put("deactivate_available_refining", refining);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
+        objJson.put(ConfigJsonKeys.OPERATION, operation);
+        objJson.put(ConfigJsonKeys.DEACTIVATE_AVAILABLE_REFINING, refining);
 
-        JSONObject steps = (JSONObject) objJson.get("steps");
-        steps.put("10m_bands", stepBand10m);
-        steps.put("20m_bands", stepBand10m / 2);
-        steps.put("60m_bands", stepBand10m / 6);
+        JSONObject steps = (JSONObject) objJson.get(ConfigJsonKeys.STEPS);
+        steps.put(ConfigJsonKeys.STEP_10M_BANDS, stepBand10m);
+        steps.put(ConfigJsonKeys.STEP_20M_BANDS, stepBand10m / 2);
+        steps.put(ConfigJsonKeys.STEP_60M_BANDS, stepBand10m / 6);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig); //overwrites the content of file
@@ -94,18 +94,18 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("l1b_product", l1b_product);
-        objJson.put("operation", operation);
-        objJson.put("deactivate_available_refining", refining);
-        objJson.put("deactivate_ins_raw_shift", deactivateRawShift);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
+        objJson.put(ConfigJsonKeys.OPERATION, operation);
+        objJson.put(ConfigJsonKeys.DEACTIVATE_AVAILABLE_REFINING, refining);
+        objJson.put(ConfigJsonKeys.DEACTIVATE_INS_RAW_SHIFT, deactivateRawShift);
 
-        JSONObject steps = (JSONObject) objJson.get("steps");
-        steps.put("10m_bands", stepBand10m);
-        steps.put("20m_bands", stepBand10m / 2);
-        steps.put("60m_bands", stepBand10m / 6);
+        JSONObject steps = (JSONObject) objJson.get(ConfigJsonKeys.STEPS);
+        steps.put(ConfigJsonKeys.STEP_10M_BANDS, stepBand10m);
+        steps.put(ConfigJsonKeys.STEP_20M_BANDS, stepBand10m / 2);
+        steps.put(ConfigJsonKeys.STEP_60M_BANDS, stepBand10m / 6);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig); //overwrites the content of file
@@ -128,16 +128,16 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("l1b_product", l1b_product);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
         if (iers == null)
         {
-            objJson.remove("iers");
+            objJson.remove(ConfigJsonKeys.IERS);
         } else {
-            objJson.put("iers", iers);
+            objJson.put(ConfigJsonKeys.IERS, iers);
         }
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig, false);
@@ -157,15 +157,15 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("l1b_product", l1b_product);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("ul_y", ul_y);
-        inverse.put("ul_x", ul_x);
-        inverse.put("lr_y", lr_y);
-        inverse.put("lr_x", lr_x);
-        inverse.put("referential", referential);
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_ULX, ul_x);
+        inverse.put(ConfigJsonKeys.INVERSE_ULY, ul_y);
+        inverse.put(ConfigJsonKeys.INVERSE_LRX, lr_x);
+        inverse.put(ConfigJsonKeys.INVERSE_LRY, lr_y);
+        inverse.put(ConfigJsonKeys.INVERSE_REFERENTIAL, referential);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig, false);
@@ -183,18 +183,18 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("l1b_product", l1b_product);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("ul_y", ul_y);
-        inverse.put("ul_x", ul_x);
-        inverse.put("lr_y", lr_y);
-        inverse.put("lr_x", lr_x);
-        inverse.put("referential", referential);
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_ULX, ul_x);
+        inverse.put(ConfigJsonKeys.INVERSE_ULY, ul_y);
+        inverse.put(ConfigJsonKeys.INVERSE_LRX, lr_x);
+        inverse.put(ConfigJsonKeys.INVERSE_LRY, lr_y);
+        inverse.put(ConfigJsonKeys.INVERSE_REFERENTIAL, referential);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
-        JSONObject steps = (JSONObject) objJson.get("steps");
-        steps.put("10m_bands", stepBand10m);
+        JSONObject steps = (JSONObject) objJson.get(ConfigJsonKeys.STEPS);
+        steps.put(ConfigJsonKeys.STEP_10M_BANDS, stepBand10m);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig, false);
@@ -211,13 +211,13 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("l1b_product", l1b_product);
-        JSONObject demJson = (JSONObject) objJson.get("dem");
-        demJson.put("dem_path", demPath);
-        demJson.put("has_overlapping_pixels", demOverlappingPixel);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
+        JSONObject demJson = (JSONObject) objJson.get(ConfigJsonKeys.DEM);
+        demJson.put(ConfigJsonKeys.DEM_PATH, demPath);
+        demJson.put(ConfigJsonKeys.DEM_HAS_OVERLAPPPING_PIXEL, demOverlappingPixel);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig, false);
@@ -234,12 +234,12 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("gipp_folder", gippPath);
-        objJson.put("gipp_version_check", autoGippSelection);
-        objJson.put("l1b_product", l1b_product);
+        objJson.put(ConfigJsonKeys.GIPP_FOLDER, gippPath);
+        objJson.put(ConfigJsonKeys.GIPP_VERSION_CHECK, autoGippSelection);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig, false);
@@ -257,13 +257,13 @@ public class Config
         Object obj = parser.parse(new FileReader(filePath));
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("gipp_folder", gippPath);
-        objJson.put("gipp_version_check", autoGippSelection);
-        objJson.put("l1b_product", l1b_product);
-        objJson.put("deactivate_ins_raw_shift", deactivateRawShift);
+        objJson.put(ConfigJsonKeys.GIPP_FOLDER, gippPath);
+        objJson.put(ConfigJsonKeys.GIPP_VERSION_CHECK, autoGippSelection);
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, l1b_product);
+        objJson.put(ConfigJsonKeys.DEACTIVATE_INS_RAW_SHIFT, deactivateRawShift);
 
-        JSONObject inverse = (JSONObject) objJson.get("inverse_location_additional_info");
-        inverse.put("output_folder", l1b_product);
+        JSONObject inverse = (JSONObject) objJson.get(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+        inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, l1b_product);
 
         String outputConfig = l1b_product + "/configuration.json";
         FileWriter writer = new FileWriter(outputConfig, false);
@@ -313,8 +313,8 @@ public class Config
         }
 
         JSONObject objJson = (JSONObject) obj;
-        objJson.put("detectors",detectorsJsonArray);
-        objJson.put("bands", bandsJsonArray);
+        objJson.put(ParamsJsonKeys.DETECTORS_LIST,detectorsJsonArray);
+        objJson.put(ParamsJsonKeys.BANDS_LIST, bandsJsonArray);
 
         String outputParam = outputDir + "/params.json";
         FileWriter writer = new FileWriter(outputParam, false);

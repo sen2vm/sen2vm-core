@@ -28,8 +28,8 @@ public class Sen2VMConstants
     /**
      * For operation purpose
      */
-    public static final String DIRECT = "DIRECT";
-    public static final String INVERSE = "INVERSE";
+    public static final String DIRECT = "direct";
+    public static final String INVERSE = "inverse";
 
     /**
      * To check the GIPP version (by default the GIPP version is checked)

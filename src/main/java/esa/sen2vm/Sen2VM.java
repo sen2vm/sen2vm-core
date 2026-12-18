@@ -134,7 +134,7 @@ public class Sen2VM
 
             } // end areFiles
 
-            if (params.nbCacheSize != 0)
+            if (params.nbCacheSize != SXGeoOptions.NB_CACHE_TILE)
             {
                 LOGGER.info("DEM Cache size of SXGEO is overloaded from " + SXGeoOptions.NB_CACHE_TILE + " to " + params.nbCacheSize);
                 SXGeoOptions.NB_CACHE_TILE = params.nbCacheSize;
@@ -353,11 +353,11 @@ public class Sen2VM
         {
             outputConfigPath = config.getInverseLocOutputFolder();
         }
-        outputFileManager.writeInfoJson(config, bands, detectors, outputConfigPath);   
+        outputFileManager.writeInfoJson(config, params, bands, detectors, outputConfigPath);   
     }
 
 
-    private static List<DetectorInfo> readDetectors(Params params)
+    static List<DetectorInfo> readDetectors(Params params)
     {
         List<DetectorInfo> detectors = DetectorInfo.getAllDetectorInfo();
 
@@ -369,7 +369,7 @@ public class Sen2VM
         return detectors;
     }
 
-    private static List<BandInfo> readBands(Params params)
+    static List<BandInfo> readBands(Params params)
     {
         List<BandInfo> bands = BandInfo.getAllBandInfo();
         if (params != null && !params.getBandsList().isEmpty())

@@ -419,7 +419,7 @@ public class OptionManager
             }
 
             // In case of inverse location: must check the needed options
-            if (cmd.getOptionValue(OptionManager.OPT_OPERATION_SHORT).toUpperCase().equals(Sen2VMConstants.INVERSE))
+            if (cmd.getOptionValue(OptionManager.OPT_OPERATION_SHORT).toLowerCase().equals(Sen2VMConstants.INVERSE))
             {
                 if (!cmd.hasOption(OPT_ULX_SHORT) || !cmd.hasOption(OPT_ULY_SHORT) || 
                     !cmd.hasOption(OPT_LRX_SHORT) || !cmd.hasOption(OPT_LRY_SHORT) ||

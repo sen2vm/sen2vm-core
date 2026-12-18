@@ -21,10 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.json.JSONTokener;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
@@ -33,15 +39,23 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 
 import javax.xml.bind.JAXBException;
 
+import esa.sen2vm.enums.BandInfo;
+import esa.sen2vm.enums.DetectorInfo;
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
+import esa.sen2vm.input.Configuration;
+import esa.sen2vm.input.Configuration.ConfigJsonKeys;
+import esa.sen2vm.input.InputFileManager;
 import esa.sen2vm.input.Params;
 import esa.sen2vm.input.datastrip.DataStripManager;
+import esa.sen2vm.output.OutputFileManager;
 
 public class CommandLineTest {
     
@@ -51,7 +65,7 @@ public class CommandLineTest {
     {
         assertDoesNotThrow(() -> {
             String nameTest = "testDirectLocCommandLine";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
 
 
             // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
@@ -59,7 +73,7 @@ public class CommandLineTest {
             //                   l1b_product cis "src/test/resources/tests/input/TDS1/L1B_all/"
             //                   autoGippDelection is  true
             boolean deactivateAvailableRefining =  false;
-            String op = "direct";
+            String op = Sen2VMConstants.DIRECT;
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
             String dem = "src/test/resources/DEM";
             String demOverlap = "tRue";
@@ -84,7 +98,7 @@ public class CommandLineTest {
             // It could be good to add a test to verify equality with run with configuration files
         
             String nameTest2 = "testDirectLocCommandLineArg2";
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, "direct");
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, Sen2VMConstants.DIRECT);
             // Test without list of detectors and list of bands
             String[] args2 = {
                  "-op", op,
@@ -107,7 +121,7 @@ public class CommandLineTest {
                                     true);
 
             String nameTest3 = "testDirectLocCommandLine3";
-            String outputDir3 = Config.createTestDir(Config.TDS.TDS1, nameTest3, "direct");
+            String outputDir3 = Config.createTestDir(Config.TDS.TDS1, nameTest3, Sen2VMConstants.DIRECT);
 
             // Test without list of bands
             String[] args3 = {
@@ -132,7 +146,7 @@ public class CommandLineTest {
                                     true);
 
             String nameTest4 = "testDirectLocCommandLine";
-            String outputDir4 = Config.createTestDir(Config.TDS.TDS1, nameTest4, "direct");
+            String outputDir4 = Config.createTestDir(Config.TDS.TDS1, nameTest4, Sen2VMConstants.DIRECT);
 
             // Test without list of detectors
             String[] args4 = {
@@ -158,7 +172,7 @@ public class CommandLineTest {
 
             // Test Dem Cache Size
             String nameTest5 = "testDirectLocCommandLineArg5";
-            String outputDir5 = Config.createTestDir(Config.TDS.TDS1, nameTest5, "direct");
+            String outputDir5 = Config.createTestDir(Config.TDS.TDS1, nameTest5, Sen2VMConstants.DIRECT);
             // Test without list of detectors and list of bands
             String[] args5 = {
                  "-op", op,
@@ -187,12 +201,12 @@ public class CommandLineTest {
     void testGridOverwritting()
     {
         String nameTest = "testDirectLocCommandLine";
-        String outputDir = assertDoesNotThrow(() -> Config.createTestDir(Config.TDS.TDS1, nameTest, "direct"));
+        String outputDir = assertDoesNotThrow(() -> Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT));
 
         assertDoesNotThrow(() -> {
             // Run a first time
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", outputDir,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -208,7 +222,7 @@ public class CommandLineTest {
             
             // Run a second time, overwritting files
             String[] args2 = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", outputDir,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -229,7 +243,7 @@ public class CommandLineTest {
         {
             // Run a third time without overwritting, it should fail
             String[] args3 = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", outputDir,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -285,7 +299,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
                 "-do", "tRue",
@@ -309,7 +323,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -334,7 +348,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -360,7 +374,7 @@ public class CommandLineTest {
         {
 
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -410,7 +424,7 @@ public class CommandLineTest {
         {
 
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -435,7 +449,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -460,7 +474,7 @@ public class CommandLineTest {
         {
 
             String[] args = {
-                "-op", "inverse",
+                "-op", Sen2VMConstants.INVERSE,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -486,7 +500,7 @@ public class CommandLineTest {
         assertDoesNotThrow(() ->
         {
             String nameTest = "testCommandLineInverseLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
 
             File outputInverseDir = new File(new File(outputDir).getParentFile().toString() + "testCommandLineInverseLoc_InverseGrids");
             if(!outputInverseDir.exists())
@@ -499,7 +513,7 @@ public class CommandLineTest {
             //                   l1b_product is "src/test/resources/tests/input/TDS1/L1B_all/"
             //                   autoGippDelection is false
             //                   deactivateAvailableRefining is false
-            String op = "inverse";
+            String op = Sen2VMConstants.INVERSE;
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
             String dem = "src/test/resources/DEM";
             String demOverlap = "tRue";
@@ -608,9 +622,9 @@ public class CommandLineTest {
         assertDoesNotThrow( () ->
         {
             //First reference run
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Ref", "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Ref", Sen2VMConstants.DIRECT);
             String config = Config.config("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
-                                            outputDir, 600, "direct", false);
+                                            outputDir, 600, Sen2VMConstants.DIRECT, false);
             String[] args = {
                 "-c", config,
                 "-p", "src/test/resources/params.json",
@@ -618,9 +632,9 @@ public class CommandLineTest {
             Sen2VM.main(args);
 
             // Second run should not raise any exception and should be equal to first run
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Run", "direct");
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Run", Sen2VMConstants.DIRECT);
             String config2 = Config.config("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
-                                            outputDir2, 600, "direct", false);
+                                            outputDir2, 600, Sen2VMConstants.DIRECT, false);
             String[] args2 = {
                 "-c", config2,
                 "-p", "src/test/resources/params_grid_and_cache.json",
@@ -837,4 +851,191 @@ public class CommandLineTest {
         assertTrue(Files.exists(orekitDataPath.resolve("test.txt")));
     }
 
+    // Force all fields of the schemas as mandatory to check that full config is exported
+    private static void makeAllFieldsRequired(JSONObject schema)
+    {
+        if (!"object".equals(schema.optString("type")))
+        {
+            return;
+        }
+
+        JSONObject properties = schema.optJSONObject("properties");
+
+        if (properties == null)
+        {
+            return;
+        }
+
+        JSONArray required = new JSONArray();
+
+        for(String key : properties.keySet())
+        {
+            // Make property mandatory
+            required.put(key);
+
+            // Process nested objects
+            JSONObject propertySchema = properties.getJSONObject(key);
+
+            makeAllFieldsRequired(propertySchema);
+        }
+
+        schema.put("required", required);
+    }
+
+    private static void removeRequired(JSONArray required, String field)
+    {
+        for (int i = 0; i < required.length(); i++)
+        {
+            if (field.equals((required.getString(i))))
+            {
+                required.remove(i);
+                break;
+            }
+        }
+    }
+
+    @Test
+    void testWriteInfoJsonSchema(@TempDir Path tempDir) throws Exception
+    {
+        Configuration config = new Configuration("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json");
+        Params params = new Params("src/test/resources/params.json");
+
+        List<BandInfo> bands = Sen2VM.readBands(params);
+        List<DetectorInfo> detectors = Sen2VM.readDetectors(params);
+
+        OutputFileManager outputManager = new OutputFileManager();
+
+        // Generate JSON file
+        outputManager.writeInfoJson(
+            config,
+            params,
+            bands,
+            detectors,
+            tempDir.toString());
+
+        // Find generated JSON files
+        File[] jsonConfigFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("configuration_")
+                            && name.endsWith(".json")
+        );
+        assertNotNull(jsonConfigFiles);
+        assertEquals(1, jsonConfigFiles.length);
+
+        // Find generated JSON file
+        File[] jsonParamsFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("params_")
+                            && name.endsWith(".json")
+        );
+        assertNotNull(jsonParamsFiles);
+        assertEquals(1, jsonParamsFiles.length);
+
+        
+        // Load JSON Schema
+        try (InputStream configStream = getClass().getResourceAsStream("/schema_config.json");
+            InputStream paramsStream = getClass().getResourceAsStream("/schema_params.json"))
+        {
+            assertNotNull(configStream);
+            assertNotNull(paramsStream);
+
+
+            JSONObject configSchema = new JSONObject(new JSONTokener(configStream));
+            JSONObject paramsSchema = new JSONObject(new JSONTokener(paramsStream));
+
+            makeAllFieldsRequired(paramsSchema);
+            makeAllFieldsRequired(configSchema);
+            JSONArray configRequired = configSchema.getJSONArray("required");
+            if (Sen2VMConstants.DIRECT.equals(config.getOperation()))
+            {
+                removeRequired(configRequired, ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+            }
+            else
+            {
+                removeRequired(configRequired,ConfigJsonKeys.EXPORT_ALT);
+            }
+
+            try (InputStream configSchemaStream = new ByteArrayInputStream(configSchema.toString().getBytes(StandardCharsets.UTF_8)))
+            {
+                InputFileManager inputManager = new InputFileManager();
+
+                assertDoesNotThrow(() ->
+                    inputManager.checkSchema(jsonConfigFiles[0].getAbsolutePath(),
+                    configSchemaStream)
+                );
+            }
+
+            try (InputStream paramsSchemaStream = new ByteArrayInputStream(paramsSchema.toString().getBytes(StandardCharsets.UTF_8)))
+            {
+                InputFileManager inputManager = new InputFileManager();
+
+                assertDoesNotThrow(() ->
+                    inputManager.checkSchema(jsonParamsFiles[0].getAbsolutePath(),
+                    paramsSchemaStream)
+                );
+            }
+        }
+    }
+
+    @Test
+    void testWriteInfoJsonExistingFiles(@TempDir Path tempDir) throws Exception
+    {
+        Configuration config = new Configuration("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json");
+        Params params = new Params("src/test/resources/params.json");
+
+        List<BandInfo> bands = Sen2VM.readBands(params);
+        List<DetectorInfo> detectors = Sen2VM.readDetectors(params);
+
+        OutputFileManager outputManager = new OutputFileManager();
+
+        // First execution
+        outputManager.writeInfoJson(config,params,bands,detectors,tempDir.toString());
+
+        // Second execution
+        outputManager.writeInfoJson(config,params,bands,detectors,tempDir.toString());
+
+        // Find generated JSON files
+        File[] jsonConfigFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("configuration_")
+                            && name.endsWith(".json")
+        );
+        File[] jsonParamsFiles = tempDir.toFile().listFiles(
+            (dir,name) -> name.startsWith("params_")
+                            && name.endsWith(".json")
+        );
+
+        assertNotNull(jsonConfigFiles);
+        assertNotNull(jsonParamsFiles);
+        assertEquals(2, jsonConfigFiles.length);
+        assertEquals(2, jsonParamsFiles.length);
+
+        for (File configFile : jsonConfigFiles)
+        {
+            String suffix = configFile.getName().substring("configuration_".length());
+
+            Path correspondingParams = tempDir.resolve("params_" + suffix);
+
+            assertTrue(Files.exists(correspondingParams), "Missing corresponding params file for " + configFile.getName());
+        }
+    }
+
+    @Test
+    void testGetAvailabeFileNames(@TempDir Path tempDir) throws IOException
+    {
+        String date = "20270325T030303";
+
+        // Force first collision
+        Files.createFile(Paths.get(OutputFileManager.getAvailableFileNames(tempDir.toString(),date)[0]));
+
+        // Force second collision
+        Files.createFile(Paths.get(OutputFileManager.getAvailableFileNames(tempDir.toString(),date)[0]));
+
+        // Force first collision
+        String[] outputnames = OutputFileManager.getAvailableFileNames(tempDir.toString(),date);
+
+        assertEquals(tempDir.resolve("configuration_" + date + "_2.json").toString(),
+         outputnames[0]);
+
+        assertEquals(tempDir.resolve("params_" + date + "_2.json").toString(),
+         outputnames[1]);
+
+    }
 }
