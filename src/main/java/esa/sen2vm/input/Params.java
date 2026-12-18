@@ -40,6 +40,16 @@ import esa.sen2vm.utils.Sen2VMConstants;
  */
 public class Params extends InputFileManager
 {
+
+    // This should match src/main/resources/schema_params.json
+    public final class ParamsJsonKeys
+    {
+        public static final String DETECTORS_LIST = "detectors";
+        public static final String BANDS_LIST = "bands";
+        public static final String NB_CACHE_SIZE = "nb_cache_size";
+        public static final String GRIDS_OVERWRITING = "grids_overwriting";
+    }
+
     /**
      * Get sen2VM logger
      */
@@ -155,7 +165,7 @@ public class Params extends InputFileManager
             JSONObject jsonObject = new JSONObject(new JSONTokener(fis));
             
             // Load detectors
-            JSONArray detectorsList = jsonObject.getJSONArray("detectors");
+            JSONArray detectorsList = jsonObject.getJSONArray(ParamsJsonKeys.DETECTORS_LIST);
             this.detectors = new ArrayList<DetectorInfo>();
             for(int i=0; i < detectorsList.length(); i++)
             {
@@ -163,7 +173,7 @@ public class Params extends InputFileManager
             }
 
             //Load bands
-            JSONArray bandList = jsonObject.getJSONArray("bands");            
+            JSONArray bandList = jsonObject.getJSONArray(ParamsJsonKeys.BANDS_LIST);            
             this.bands = new ArrayList<BandInfo>();
             for(int i=0; i<bandList.length(); i++)
             {
@@ -171,14 +181,14 @@ public class Params extends InputFileManager
             }
 
             // Optional parameters
-            if (jsonObject.has("nb_cache_size"))
+            if (jsonObject.has(ParamsJsonKeys.NB_CACHE_SIZE))
             {
-                this.nbCacheSize = jsonObject.getInt("nb_cache_size");
+                this.nbCacheSize = jsonObject.getInt(ParamsJsonKeys.NB_CACHE_SIZE);
             }
 
-            if (jsonObject.has("grids_overwriting"))
+            if (jsonObject.has(ParamsJsonKeys.GRIDS_OVERWRITING))
             {
-                this.gridsOverwriting = jsonObject.getBoolean("grids_overwriting");
+                this.gridsOverwriting = jsonObject.getBoolean(ParamsJsonKeys.GRIDS_OVERWRITING);
             }
         }
         catch (JSONException | IOException e)
@@ -220,29 +230,29 @@ public class Params extends InputFileManager
      * @param detectors object
      * @return jsonobject
      */
-    public JSONObject createConfig(List<BandInfo> bands, List<DetectorInfo> detectors) throws IOException, Sen2VMException
+    public JSONObject createConfig(List<BandInfo> bands, List<DetectorInfo> detectors)
     {
         JSONObject objJson = new JSONObject();
 
 
         // add info from param parameters
-        List<String> detectors_list_json = new ArrayList<String>();
+        List<String> detectorsListJson = new ArrayList<String>();
         for (DetectorInfo detectorInfo: detectors)
         {
-            detectors_list_json.add(detectorInfo.getName());
+            detectorsListJson.add(detectorInfo.getName());
         }
 
-        List<String> bands_list_json = new ArrayList<String>();
+        List<String> bandsListJson = new ArrayList<String>();
         for (BandInfo bandInfo: bands)
         {
-            bands_list_json.add(bandInfo.getNameWithB());
+            bandsListJson.add(bandInfo.getNameWithB());
         }
 
-        objJson.put("detectors", detectors_list_json);
-        objJson.put("bands", bands_list_json);
+        objJson.put(ParamsJsonKeys.DETECTORS_LIST, detectorsListJson);
+        objJson.put(ParamsJsonKeys.BANDS_LIST, bandsListJson);
 
-        objJson.put("nb_cache_size", this.nbCacheSize);
-        objJson.put("grids_overwriting", this.gridsOverwriting);
+        objJson.put(ParamsJsonKeys.NB_CACHE_SIZE, this.nbCacheSize);
+        objJson.put(ParamsJsonKeys.GRIDS_OVERWRITING, this.gridsOverwriting);
 
         return objJson;
     }

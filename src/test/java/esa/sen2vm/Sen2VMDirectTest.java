@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.util.logging.Logger;
 
 import esa.sen2vm.exception.Sen2VMException;
+import esa.sen2vm.utils.Sen2VMConstants;
 
 import org.orekit.data.DataContext;
 import org.orekit.data.LazyLoadedDataContext;
@@ -72,8 +73,8 @@ public class Sen2VMDirectTest
             try
             {
                 String nameTest = "testStepDirectLoc_" +  Integer.toString(stepBand10m);
-                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
-                String config = Config.config(configTmpDirectTDS1, outputDir, stepBand10m, "direct", false);
+                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
+                String config = Config.config(configTmpDirectTDS1, outputDir, stepBand10m, Sen2VMConstants.DIRECT, false);
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
                 Sen2VM.main(args);
@@ -100,8 +101,8 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
-            String config = Config.config(configTmpDirectTDS1, outputDir, stepBand10m, "direct", false);
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
+            String config = Config.config(configTmpDirectTDS1, outputDir, stepBand10m, Sen2VMConstants.DIRECT, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -129,7 +130,7 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectGipp";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, false, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -167,7 +168,7 @@ public class Sen2VMDirectTest
         {
             Config.copyFolder(sourceArchive,gippDir,true);
             String nameTest = "testDirectLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -218,7 +219,7 @@ public class Sen2VMDirectTest
             fileToRemove.delete();
 
             String nameTest = "testDirectLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, false, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -262,7 +263,7 @@ public class Sen2VMDirectTest
             LOGGER.info("File to remove: "+fileToRemove.toString());
             fileToRemove.delete();
             String nameTest = "testDirectLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -319,7 +320,7 @@ public class Sen2VMDirectTest
 
 
             String nameTest = "testDirectLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -349,7 +350,7 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectGipp";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelection(configTmpDirectTDS1, GIPP_2, true, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -379,8 +380,8 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectNoRefining";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
-            String config = Config.config(configTmpDirectTDS1, outputDir, stepBand10m, "direct", false);
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
+            String config = Config.config(configTmpDirectTDS1, outputDir, stepBand10m, Sen2VMConstants.DIRECT, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -407,7 +408,7 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest_ref = "testDirectIers_ref";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, "direct");
+            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.DIRECT);
             String iers_ref = "src/test/resources/tests/data/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt";
             String config_ref = Config.configIERS(configTmpDirectTDS1, outputDir_ref, iers_ref);
             String param_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
@@ -415,7 +416,7 @@ public class Sen2VMDirectTest
             Sen2VM.main(args_ref);
 
             String nameTest = "testDirectIers_test";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configIERS(configTmpDirectTDS1, outputDir, null);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -440,18 +441,18 @@ public class Sen2VMDirectTest
 
         try
         {
-            String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_1", "direct");
+            String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_1", Sen2VMConstants.DIRECT);
             String[] detectors_order_1 = new String[]{"01", "02"};
             String[] bands_order_1 = new String[]{"B01", "B02"};
-            String config_order_1 = Config.config(configTmpDirectTDS1, outputDir1, stepBand10m, "direct", false);
+            String config_order_1 = Config.config(configTmpDirectTDS1, outputDir1, stepBand10m, Sen2VMConstants.DIRECT, false);
             String param_order_1 = Config.changeParams(paramTmp, detectors_order_1, bands_order_1, outputDir1);
             String[] args_order_1 = {"-c", config_order_1, "-p", param_order_1};
             Sen2VM.main(args_order_1);
 
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_2", "direct");
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_2", Sen2VMConstants.DIRECT);
             String[] detectors_order_2 = new String[]{"02", "01"};
             String[] bands_order_2 = new String[]{"B02", "B01"};
-            String config_order_2 = Config.config(configTmpDirectTDS1, outputDir2, stepBand10m, "direct", false);
+            String config_order_2 = Config.config(configTmpDirectTDS1, outputDir2, stepBand10m, Sen2VMConstants.DIRECT, false);
             String param_order_2 = Config.changeParams(paramTmp, detectors_order_2, bands_order_2, outputDir2);
             String[] args_order_2 = {"-c", config_order_2, "-p", param_order_2};
             Sen2VM.main(args_order_2);
@@ -480,8 +481,8 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest_ref = "testDirectDem_ref";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, "direct");
-            String config_ref = Config.config(configTmpDirectTDS1, outputDir_ref, stepBand10m, "direct", false);
+            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.DIRECT);
+            String config_ref = Config.config(configTmpDirectTDS1, outputDir_ref, stepBand10m, Sen2VMConstants.DIRECT, false);
             String params_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
             String[] args_ref = {"-c", config_ref, "-p", params_ref};
             Sen2VM.main(args_ref);
@@ -489,7 +490,7 @@ public class Sen2VMDirectTest
             for (String testDem : testsDem)
             {
                 String nameTest = "testDirectDem_" + testDem;
-                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
                 String config = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + testDem, true, outputDir);
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
@@ -518,7 +519,7 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest_ref = "COPERNICUS_DEM";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, "direct");
+            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.DIRECT);
             String config_ref = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTest_ref, true, outputDir_ref);
             String params_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
             String[] args_ref = {"-c", config_ref, "-p", params_ref};
@@ -527,7 +528,7 @@ public class Sen2VMDirectTest
             for (String testDem : testsDem)
             {
                 String nameTest = "testDirectDem_" + testDem;
-                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
                 String config = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + testDem, false, outputDir);
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
@@ -555,7 +556,7 @@ public class Sen2VMDirectTest
             String[] bands = new String[]{"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
             String testDem = "COPERNICUS_DEM_AWS";
             String nameTest = "testDirectDemFull_" + testDem;
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + testDem, false, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -579,8 +580,8 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectLocWithNominalRawShiftIgnored";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
-            String config = Config.configRawShifts(configTmpDirectTDS1ShiftRaw, outputDir, stepBand10m, "direct", false, false);
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
+            String config = Config.configRawShifts(configTmpDirectTDS1ShiftRaw, outputDir, stepBand10m, Sen2VMConstants.DIRECT, false, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -609,7 +610,7 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectGippNoPrdlocError";
-            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelectionWithRawShift(configTmpDirectTDS2, GIPP_2, true, outputDir, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -638,7 +639,7 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectGippNoPrdlocNoError";
-            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, Sen2VMConstants.DIRECT);
             String config = Config.configAutoGippSelectionWithRawShift(configTmpDirectTDS2, GIPP_2, true, outputDir, true);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -667,16 +668,16 @@ public class Sen2VMDirectTest
         try
         {
             String nameTest = "testDirectLocRawShiftedZero";
-            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, "direct");
-            String config = Config.configRawShifts(configTmpDirectTDS2, outputDir, stepBand10m, "direct", false, true);
+            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, Sen2VMConstants.DIRECT);
+            String config = Config.configRawShifts(configTmpDirectTDS2, outputDir, stepBand10m, Sen2VMConstants.DIRECT, false, true);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
             Utils.verifyDirectLoc(config, refDir + "/" + nameTest, 3.41e-6, THRESHOLD_DIR_ALT, true); // References haven't been regenerated since migration to new Orekit, hence threhsold is put a little higher
 
             String nameTest2 = "testDirectLocRawShifted";
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS2, nameTest2, "direct");
-            String config2 = Config.configRawShifts(configTmpDirectTDS2, outputDir2, stepBand10m, "direct", false, false);
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS2, nameTest2, Sen2VMConstants.DIRECT);
+            String config2 = Config.configRawShifts(configTmpDirectTDS2, outputDir2, stepBand10m, Sen2VMConstants.DIRECT, false, false);
             String param2 = Config.changeParams(paramTmp, detectors, bands, outputDir2);
             String[] args2 = {"-c", config2, "-p", param2};
             Sen2VM.main(args2);
@@ -697,8 +698,8 @@ public class Sen2VMDirectTest
             Utils.verifyDirectLoc(config2, refDir + "/" + nameTest2, 3.41e-6, THRESHOLD_DIR_ALT, true); // References haven't been regenerated since migration to new Orekit, hence threhsold is put a little higher
             
             String nameTest3 = "testDirectLocRawNoShiftInConf";
-            String outputDir3 = Config.createTestDir(Config.TDS.TDS2, nameTest3, "direct");
-            String config3 = Config.config(configTmpDirectTDS2NoShift, outputDir3, stepBand10m, "direct", false);
+            String outputDir3 = Config.createTestDir(Config.TDS.TDS2, nameTest3, Sen2VMConstants.DIRECT);
+            String config3 = Config.config(configTmpDirectTDS2NoShift, outputDir3, stepBand10m, Sen2VMConstants.DIRECT, false);
             String param3 = Config.changeParams(paramTmp, detectors, bands, outputDir3);
             String[] args3 = {"-c", config3, "-p", param3};
             Sen2VM.main(args3);

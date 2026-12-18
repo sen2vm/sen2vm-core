@@ -51,6 +51,7 @@ import esa.sen2vm.enums.DetectorInfo;
 import esa.sen2vm.exception.Sen2VMException;
 import esa.sen2vm.utils.Sen2VMConstants;
 import esa.sen2vm.input.Configuration;
+import esa.sen2vm.input.Configuration.ConfigJsonKeys;
 import esa.sen2vm.input.InputFileManager;
 import esa.sen2vm.input.Params;
 import esa.sen2vm.input.datastrip.DataStripManager;
@@ -64,7 +65,7 @@ public class CommandLineTest {
     {
         assertDoesNotThrow(() -> {
             String nameTest = "testDirectLocCommandLine";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
 
 
             // Values comming from input of src/test/java/esa/sen2vm/Sen2VMDirectTest:testDirectLoc:
@@ -72,7 +73,7 @@ public class CommandLineTest {
             //                   l1b_product cis "src/test/resources/tests/input/TDS1/L1B_all/"
             //                   autoGippDelection is  true
             boolean deactivateAvailableRefining =  false;
-            String op = "direct";
+            String op = Sen2VMConstants.DIRECT;
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
             String dem = "src/test/resources/DEM";
             String demOverlap = "tRue";
@@ -97,7 +98,7 @@ public class CommandLineTest {
             // It could be good to add a test to verify equality with run with configuration files
         
             String nameTest2 = "testDirectLocCommandLineArg2";
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, "direct");
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, Sen2VMConstants.DIRECT);
             // Test without list of detectors and list of bands
             String[] args2 = {
                  "-op", op,
@@ -120,7 +121,7 @@ public class CommandLineTest {
                                     true);
 
             String nameTest3 = "testDirectLocCommandLine3";
-            String outputDir3 = Config.createTestDir(Config.TDS.TDS1, nameTest3, "direct");
+            String outputDir3 = Config.createTestDir(Config.TDS.TDS1, nameTest3, Sen2VMConstants.DIRECT);
 
             // Test without list of bands
             String[] args3 = {
@@ -145,7 +146,7 @@ public class CommandLineTest {
                                     true);
 
             String nameTest4 = "testDirectLocCommandLine";
-            String outputDir4 = Config.createTestDir(Config.TDS.TDS1, nameTest4, "direct");
+            String outputDir4 = Config.createTestDir(Config.TDS.TDS1, nameTest4, Sen2VMConstants.DIRECT);
 
             // Test without list of detectors
             String[] args4 = {
@@ -171,7 +172,7 @@ public class CommandLineTest {
 
             // Test Dem Cache Size
             String nameTest5 = "testDirectLocCommandLineArg5";
-            String outputDir5 = Config.createTestDir(Config.TDS.TDS1, nameTest5, "direct");
+            String outputDir5 = Config.createTestDir(Config.TDS.TDS1, nameTest5, Sen2VMConstants.DIRECT);
             // Test without list of detectors and list of bands
             String[] args5 = {
                  "-op", op,
@@ -200,12 +201,12 @@ public class CommandLineTest {
     void testGridOverwritting()
     {
         String nameTest = "testDirectLocCommandLine";
-        String outputDir = assertDoesNotThrow(() -> Config.createTestDir(Config.TDS.TDS1, nameTest, "direct"));
+        String outputDir = assertDoesNotThrow(() -> Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT));
 
         assertDoesNotThrow(() -> {
             // Run a first time
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", outputDir,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -221,7 +222,7 @@ public class CommandLineTest {
             
             // Run a second time, overwritting files
             String[] args2 = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", outputDir,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -242,7 +243,7 @@ public class CommandLineTest {
         {
             // Run a third time without overwritting, it should fail
             String[] args3 = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", outputDir,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -298,7 +299,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
                 "-do", "tRue",
@@ -322,7 +323,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -347,7 +348,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -373,7 +374,7 @@ public class CommandLineTest {
         {
 
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -423,7 +424,7 @@ public class CommandLineTest {
         {
 
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -448,7 +449,7 @@ public class CommandLineTest {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
             String[] args = {
-                "-op", "direct",
+                "-op", Sen2VMConstants.DIRECT,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -473,7 +474,7 @@ public class CommandLineTest {
         {
 
             String[] args = {
-                "-op", "inverse",
+                "-op", Sen2VMConstants.INVERSE,
                 "-l1b", "src/test/resources/tests/input/TDS1/L1B_all/",
                 "-gipp", "src/test/resources/tests/input/TDS1/inputs/GIPP/",
                 "-dem", "src/test/resources/DEM",
@@ -499,7 +500,7 @@ public class CommandLineTest {
         assertDoesNotThrow(() ->
         {
             String nameTest = "testCommandLineInverseLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
 
             File outputInverseDir = new File(new File(outputDir).getParentFile().toString() + "testCommandLineInverseLoc_InverseGrids");
             if(!outputInverseDir.exists())
@@ -512,7 +513,7 @@ public class CommandLineTest {
             //                   l1b_product is "src/test/resources/tests/input/TDS1/L1B_all/"
             //                   autoGippDelection is false
             //                   deactivateAvailableRefining is false
-            String op = "inverse";
+            String op = Sen2VMConstants.INVERSE;
             String gipp= "src/test/resources/tests/input/TDS1/inputs/GIPP/";
             String dem = "src/test/resources/DEM";
             String demOverlap = "tRue";
@@ -621,9 +622,9 @@ public class CommandLineTest {
         assertDoesNotThrow( () ->
         {
             //First reference run
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Ref", "direct");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Ref", Sen2VMConstants.DIRECT);
             String config = Config.config("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
-                                            outputDir, 600, "direct", false);
+                                            outputDir, 600, Sen2VMConstants.DIRECT, false);
             String[] args = {
                 "-c", config,
                 "-p", "src/test/resources/params.json",
@@ -631,9 +632,9 @@ public class CommandLineTest {
             Sen2VM.main(args);
 
             // Second run should not raise any exception and should be equal to first run
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Run", "direct");
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testGridAndCache_Run", Sen2VMConstants.DIRECT);
             String config2 = Config.config("src/test/resources/tests/input/TDS1/configuration_TDS1_direct.json",
-                                            outputDir2, 600, "direct", false);
+                                            outputDir2, 600, Sen2VMConstants.DIRECT, false);
             String[] args2 = {
                 "-c", config2,
                 "-p", "src/test/resources/params_grid_and_cache.json",
@@ -945,11 +946,11 @@ public class CommandLineTest {
             JSONArray configRequired = configSchema.getJSONArray("required");
             if (Sen2VMConstants.DIRECT.equals(config.getOperation()))
             {
-                removeRequired(configRequired, "inverse_location_additional_info");
+                removeRequired(configRequired, ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
             }
             else
             {
-                removeRequired(configRequired,"export_alt");
+                removeRequired(configRequired,ConfigJsonKeys.EXPORT_ALT);
             }
 
             try (InputStream configSchemaStream = new ByteArrayInputStream(configSchema.toString().getBytes(StandardCharsets.UTF_8)))

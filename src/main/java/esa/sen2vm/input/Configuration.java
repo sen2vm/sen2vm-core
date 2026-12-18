@@ -40,6 +40,34 @@ public class Configuration extends InputFileManager
 {
     private static final Logger LOGGER = Logger.getLogger(Configuration.class.getName());
 
+    // This should match src/main/resources/schema_config.json
+    public final class ConfigJsonKeys
+    {
+        public static final String L1B_PRODUCT = "l1b_product";
+        public static final String GIPP_FOLDER = "gipp_folder";
+        public static final String GIPP_VERSION_CHECK = "gipp_version_check";
+        public static final String DEM = "dem";
+        public static final String DEM_PATH = "dem_path";
+        public static final String DEM_HAS_OVERLAPPPING_PIXEL = "has_overlapping_pixels";
+        public static final String GEOID = "geoid";
+        public static final String IERS = "iers";
+        public static final String OPERATION = "operation";
+        public static final String DEACTIVATE_AVAILABLE_REFINING = "deactivate_available_refining";
+        public static final String DEACTIVATE_INS_RAW_SHIFT = "deactivate_ins_raw_shift";
+        public static final String EXPORT_ALT = "export_alt";
+        public static final String STEPS = "steps";
+        public static final String STEP_10M_BANDS = "10m_bands";
+        public static final String STEP_20M_BANDS = "20m_bands";
+        public static final String STEP_60M_BANDS = "60m_bands";
+        public static final String INVERSE_LOC_ADDITIONAL_INFO = "inverse_location_additional_info";
+        public static final String INVERSE_ULX = "ul_x";
+        public static final String INVERSE_ULY = "ul_y";
+        public static final String INVERSE_LRX = "lr_x";
+        public static final String INVERSE_LRY = "lr_y";
+        public static final String INVERSE_REFERENTIAL = "referential";
+        public static final String INVERSE_OUTPUT_FOLDER = "output_folder";
+    }
+
     private String configPath;
     private String l1bProduct;
     private String gippFolder;
@@ -203,61 +231,61 @@ public class Configuration extends InputFileManager
         {
             JSONObject jsonObject = new JSONObject(new JSONTokener(fis));
 
-            this.l1bProduct = PathUtils.checkPath(jsonObject.getString("l1b_product"));
-            this.gippFolder = PathUtils.checkPath(jsonObject.getString("gipp_folder"));
-            JSONObject demJson = jsonObject.getJSONObject("dem");
-            this.dem = PathUtils.checkPath(demJson.getString("dem_path"));
-            this.demHasOverlappingPixels = demJson.getBoolean("has_overlapping_pixels");
-            this.geoid = PathUtils.checkPath(jsonObject.getString("geoid"));
+            this.l1bProduct = PathUtils.checkPath(jsonObject.getString(ConfigJsonKeys.L1B_PRODUCT));
+            this.gippFolder = PathUtils.checkPath(jsonObject.getString(ConfigJsonKeys.GIPP_FOLDER));
+            JSONObject demJson = jsonObject.getJSONObject(ConfigJsonKeys.DEM);
+            this.dem = PathUtils.checkPath(demJson.getString(ConfigJsonKeys.DEM_PATH));
+            this.demHasOverlappingPixels = demJson.getBoolean(ConfigJsonKeys.DEM_HAS_OVERLAPPPING_PIXEL);
+            this.geoid = PathUtils.checkPath(jsonObject.getString(ConfigJsonKeys.GEOID));
 
-            this.operation = jsonObject.getString("operation");
+            this.operation = jsonObject.getString(ConfigJsonKeys.OPERATION);
 
-            JSONObject steps = jsonObject.getJSONObject("steps");
-            this.step_band10m = steps.getDouble("10m_bands");
-            this.step_band20m = steps.getDouble("20m_bands");
-            this.step_band60m = steps.getDouble("60m_bands");
+            JSONObject steps = jsonObject.getJSONObject(ConfigJsonKeys.STEPS);
+            this.step_band10m = steps.getDouble(ConfigJsonKeys.STEP_10M_BANDS);
+            this.step_band20m = steps.getDouble(ConfigJsonKeys.STEP_20M_BANDS);
+            this.step_band60m = steps.getDouble(ConfigJsonKeys.STEP_60M_BANDS);
 
-            this.exportAlt = jsonObject.getBoolean("export_alt");
+            this.exportAlt = jsonObject.getBoolean(ConfigJsonKeys.EXPORT_ALT);
 
             // Optional parameters
-            if (jsonObject.has("gipp_version_check"))
+            if (jsonObject.has(ConfigJsonKeys.GIPP_VERSION_CHECK))
             {
-                this.gippVersionCheck = jsonObject.getBoolean("gipp_version_check");
+                this.gippVersionCheck = jsonObject.getBoolean(ConfigJsonKeys.GIPP_VERSION_CHECK);
             }
-            if (jsonObject.has("iers"))
+            if (jsonObject.has(ConfigJsonKeys.IERS))
             {
-                this.iers = jsonObject.getString("iers");
+                this.iers = jsonObject.getString(ConfigJsonKeys.IERS);
                 LOGGER.info("Reading IERS file at: " + this.iers);
                 PathUtils.checkPath(this.iers);
             }
-            if (jsonObject.has("deactivate_available_refining"))
+            if (jsonObject.has(ConfigJsonKeys.DEACTIVATE_AVAILABLE_REFINING))
             {
-                this.deactivateRefining = jsonObject.getBoolean("deactivate_available_refining");
+                this.deactivateRefining = jsonObject.getBoolean(ConfigJsonKeys.DEACTIVATE_AVAILABLE_REFINING);
             }
 
             // Check the type of location: direct or inverse
-            if (this.operation.equals("inverse"))
+            if (this.operation.equals(Sen2VMConstants.INVERSE))
             {
-                if (!jsonObject.has("inverse_location_additional_info"))
+                if (!jsonObject.has(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO))
                 {
                     throw new Sen2VMException("Error inverse_location_additional_info parameter initialization is required when using inverse operation");
                 }
                 else
                 {
-                    JSONObject inverseLoc = jsonObject.getJSONObject("inverse_location_additional_info");
-                    this.ul_x = inverseLoc.getDouble("ul_x");
-                    this.ul_y = inverseLoc.getDouble("ul_y");
-                    this.lr_x = inverseLoc.getDouble("lr_x");
-                    this.lr_y = inverseLoc.getDouble("lr_y");
-                    this.referential = inverseLoc.getString("referential");
-                    this.outputFolder = inverseLoc.getString("output_folder");
+                    JSONObject inverseLoc = jsonObject.getJSONObject(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO);
+                    this.ul_x = inverseLoc.getDouble(ConfigJsonKeys.INVERSE_ULX);
+                    this.ul_y = inverseLoc.getDouble(ConfigJsonKeys.INVERSE_ULY);
+                    this.lr_x = inverseLoc.getDouble(ConfigJsonKeys.INVERSE_LRX);
+                    this.lr_y = inverseLoc.getDouble(ConfigJsonKeys.INVERSE_LRY);
+                    this.referential = inverseLoc.getString(ConfigJsonKeys.INVERSE_REFERENTIAL);
+                    this.outputFolder = inverseLoc.getString(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER);
                 }
             }
 
             // Check the type of location: direct or inverse
-            if (jsonObject.has("deactivate_ins_raw_shift"))
+            if (jsonObject.has(ConfigJsonKeys.DEACTIVATE_INS_RAW_SHIFT))
             {
-                this.ignoreInsRawShifts = jsonObject.getBoolean("deactivate_ins_raw_shift");
+                this.ignoreInsRawShifts = jsonObject.getBoolean(ConfigJsonKeys.DEACTIVATE_INS_RAW_SHIFT);
             }
         }
         catch (JSONException | IOException e)
@@ -466,41 +494,41 @@ public class Configuration extends InputFileManager
         JSONObject objJson = new JSONObject();
 
         // add info from config parameters
-        objJson.put("l1b_product", this.getDatastripFilePath());
-        objJson.put("gipp_folder", this.getGippFolder());
-        objJson.put("gipp_version_check", this.getGippVersionCheck());
+        objJson.put(ConfigJsonKeys.L1B_PRODUCT, this.getDatastripFilePath());
+        objJson.put(ConfigJsonKeys.GIPP_FOLDER, this.getGippFolder());
+        objJson.put(ConfigJsonKeys.GIPP_VERSION_CHECK, this.getGippVersionCheck());
 
-        JSONObject dem = new JSONObject();
-        dem.put("dem_path", this.getDem());
-        dem.put("has_overlapping_pixels", this.getDemHasOverlappingPixels());
-        objJson.put("dem", dem);
+        JSONObject demObject = new JSONObject();
+        demObject.put(ConfigJsonKeys.DEM_PATH, this.getDem());
+        demObject.put(ConfigJsonKeys.DEM_HAS_OVERLAPPPING_PIXEL, this.getDemHasOverlappingPixels());
+        objJson.put(ConfigJsonKeys.DEM, demObject);
 
-        objJson.put("geoid", this.getGeoid());
-        objJson.put("iers", this.getIers());
-        objJson.put("operation", this.getOperation());
-        objJson.put("deactivate_available_refining", this.getDeactivateRefining());
-        objJson.put("deactivate_ins_raw_shift",this.getIgnoreInsRawShifts());
+        objJson.put(ConfigJsonKeys.GEOID, this.getGeoid());
+        objJson.put(ConfigJsonKeys.IERS, this.getIers());
+        objJson.put(ConfigJsonKeys.OPERATION, this.getOperation());
+        objJson.put(ConfigJsonKeys.DEACTIVATE_AVAILABLE_REFINING, this.getDeactivateRefining());
+        objJson.put(ConfigJsonKeys.DEACTIVATE_INS_RAW_SHIFT, this.getIgnoreInsRawShifts());
 
         JSONObject steps = new JSONObject();
-        steps.put("10m_bands", this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B02")));
-        steps.put("20m_bands", this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B05")));
-        steps.put("60m_bands", this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B01")));
-        objJson.put("steps", steps);
+        steps.put(ConfigJsonKeys.STEP_10M_BANDS, this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B02")));
+        steps.put(ConfigJsonKeys.STEP_20M_BANDS, this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B05")));
+        steps.put(ConfigJsonKeys.STEP_60M_BANDS, this.getStepFromBandInfo(BandInfo.getBandInfoFromNameWithB("B01")));
+        objJson.put(ConfigJsonKeys.STEPS, steps);
 
         if (this.getOperation().equals(Sen2VMConstants.DIRECT))
         {
-            objJson.put("export_alt", this.getExportAlt());
+            objJson.put(ConfigJsonKeys.EXPORT_ALT, this.getExportAlt());
         }
         else
         {
             JSONObject inverse = new JSONObject();
-            inverse.put("ul_x", this.getInverseLocBound()[0]);
-            inverse.put("ul_y", this.getInverseLocBound()[1]);
-            inverse.put("lr_x", this.getInverseLocBound()[2]);
-            inverse.put("lr_y", this.getInverseLocBound()[3]);
-            inverse.put("referential", this.getInverseLocReferential());
-            inverse.put("output_folder", this.getInverseLocOutputFolder());
-            objJson.put("inverse_location_additional_info", inverse);
+            inverse.put(ConfigJsonKeys.INVERSE_ULX, this.getInverseLocBound()[0]);
+            inverse.put(ConfigJsonKeys.INVERSE_ULY, this.getInverseLocBound()[1]);
+            inverse.put(ConfigJsonKeys.INVERSE_LRX, this.getInverseLocBound()[2]);
+            inverse.put(ConfigJsonKeys.INVERSE_LRY, this.getInverseLocBound()[3]);
+            inverse.put(ConfigJsonKeys.INVERSE_REFERENTIAL, this.getInverseLocReferential());
+            inverse.put(ConfigJsonKeys.INVERSE_OUTPUT_FOLDER, this.getInverseLocOutputFolder());
+            objJson.put(ConfigJsonKeys.INVERSE_LOC_ADDITIONAL_INFO, inverse);
         }
 
         return objJson;

@@ -21,7 +21,6 @@ import java.util.Vector;
 import java.io.IOException;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.util.ArrayList;
 import java.util.List;
 import java.io.File;
 import java.nio.file.Files;
@@ -328,13 +327,17 @@ public class OutputFileManager
         String[] outputNames = getAvailableFileNames(output, date);
 
         // Write config file
-        FileWriter writerConfig = new FileWriter(outputNames[0], false);
-        writerConfig.write(configObjJson.toString());
-        writerConfig.close();
+        try (FileWriter writerConfig = new FileWriter(outputNames[0], false))
+        {
+            writerConfig.write(configObjJson.toString());
+            writerConfig.close();
+        }
 
         // Write params file
-        FileWriter writerParams = new FileWriter(outputNames[1], false);
-        writerParams.write(paramsObjJson.toString());
-        writerParams.close();
+        try (FileWriter writerParams = new FileWriter(outputNames[1], false))
+        {
+            writerParams.write(paramsObjJson.toString());
+            writerParams.close();
+        }
     }
 }

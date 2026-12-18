@@ -30,6 +30,8 @@ import esa.sen2vm.input.Configuration;
 import esa.sen2vm.input.SafeManager;
 import esa.sen2vm.input.datastrip.DataStripManager;
 import esa.sen2vm.input.datastrip.Datastrip;
+import esa.sen2vm.utils.Sen2VMConstants;
+
 import org.gdal.osr.CoordinateTransformation;
 import org.gdal.osr.SpatialReference;
 
@@ -82,8 +84,8 @@ public class Sen2VMInverseTest
             try
             {
                 String nameTest = "testStepInverseLoc_" +  stepBand10m;
-                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
-                String config = Config.config(configTmpInverse, outputDir, stepBand10m, "inverse", false);
+                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
+                String config = Config.config(configTmpInverse, outputDir, stepBand10m, Sen2VMConstants.INVERSE, false);
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
                 Sen2VM.main(args);
@@ -135,8 +137,8 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest = "testInverseLoc";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
-            String config = Config.config(configTmpInverse, outputDir, stepBand10m, "inverse", false);
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
+            String config = Config.config(configTmpInverse, outputDir, stepBand10m, Sen2VMConstants.INVERSE, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -145,8 +147,8 @@ public class Sen2VMInverseTest
 
             // Test that a shift is not product when using 0 as configuration
             String nameTest2 = "testInverseLocWithNominalRawShiftIgnored";
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, "inverse");
-            String config2 = Config.configRawShifts(configTmpInverseShifted, outputDir2, stepBand10m, "inverse", false,false);
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, nameTest2, Sen2VMConstants.INVERSE);
+            String config2 = Config.configRawShifts(configTmpInverseShifted, outputDir2, stepBand10m, Sen2VMConstants.INVERSE, false,false);
             String param2 = Config.changeParams(paramTmp, detectors, bands, outputDir2);
             String[] args2 = {"-c", config2, "-p", param2};
             Sen2VM.main(args2);
@@ -173,7 +175,7 @@ public class Sen2VMInverseTest
        try
        {
             String nameTest = "testInverseGipp";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
             String config = Config.configAutoGippSelection(configTmpInverse, GIPP_2, false, outputDir);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -203,8 +205,8 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest = "testInverseNoRefining";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
-            String config = Config.config(configTmpInverse, outputDir, stepBand10m, "inverse", false);
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
+            String config = Config.config(configTmpInverse, outputDir, stepBand10m, Sen2VMConstants.INVERSE, false);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
@@ -231,7 +233,7 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest_ref = "testInverseIers_ref";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, "inverse");
+            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.INVERSE);
             String iers_ref = "src/test/resources/tests/data/S2__OPER_AUX_UT1UTC_PDMC_20190725T000000_V20190726T000000_20200725T000000.txt";
             String config_ref = Config.configIERS(configTmpInverse, outputDir_ref, iers_ref);
             String param_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
@@ -239,7 +241,7 @@ public class Sen2VMInverseTest
             Sen2VM.main(args_ref);
 
             String nameTest = "testInverseIers_test";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
             String config = Config.configIERS(configTmpInverse, outputDir, null);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
@@ -263,18 +265,18 @@ public class Sen2VMInverseTest
         int stepBand10m = 6000;
         try
         {
-            String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testInverseParallelisation_1", "inverse");
+            String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testInverseParallelisation_1", Sen2VMConstants.INVERSE);
             String[] detectors_order_1 = new String[]{"05", "06"};
             String[] bands_order_1 = new String[]{"B01", "B02"};
-            String config_order_1 = Config.config(configTmpInverse, outputDir1, stepBand10m, "inverse", false);
+            String config_order_1 = Config.config(configTmpInverse, outputDir1, stepBand10m, Sen2VMConstants.INVERSE, false);
             String param_order_1 = Config.changeParams(paramTmp, detectors_order_1, bands_order_1, outputDir1);
             String[] args_order_1 = {"-c", config_order_1, "-p", param_order_1};
             Sen2VM.main(args_order_1);
 
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testInverseParallelisation_2", "inverse");
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testInverseParallelisation_2", Sen2VMConstants.INVERSE);
             String[] detectors_order_2 = new String[]{"06", "05"};
             String[] bands_order_2 = new String[]{"B02", "B01"};
-            String config_order_2 = Config.config(configTmpInverse, outputDir2, stepBand10m, "inverse", false);
+            String config_order_2 = Config.config(configTmpInverse, outputDir2, stepBand10m, Sen2VMConstants.INVERSE, false);
             String param_order_2 = Config.changeParams(paramTmp, detectors_order_2, bands_order_2, outputDir2);
             String[] args_order_2 = {"-c", config_order_2, "-p", param_order_2};
             Sen2VM.main(args_order_2);
@@ -301,7 +303,7 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest = "testInverseReferentialArea";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
 
             // T27SYT
             double ul_x = 699960.0f;
@@ -337,7 +339,7 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest = "testInverseAreaHandling";
-            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+            String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
 
             // T28SBA
             double ul_x = 199980.0f;
@@ -393,15 +395,15 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest_ref = "testInverseDem_ref";
-            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, "inverse");
-            String config_ref = Config.config(configTmpInverse, outputDir_ref, stepBand10m, "inverse", false);
+            String outputDir_ref = Config.createTestDir(Config.TDS.TDS1, nameTest_ref, Sen2VMConstants.INVERSE);
+            String config_ref = Config.config(configTmpInverse, outputDir_ref, stepBand10m, Sen2VMConstants.INVERSE, false);
             String params_ref = Config.changeParams(paramTmp, detectors, bands, outputDir_ref);
             String[] args_ref = {"-c", config_ref, "-p", params_ref};
             Sen2VM.main(args_ref);
 
             for (String testDem : testsDem) {
                 String nameTest = "testInverseDem_" + testDem;
-                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+                String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
                 String config = Config.changeDem(configTmpInverse, "src/test/resources/tests/data/dem_tests/" + testDem, true, outputDir);
                 String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
                 String[] args = {"-c", config, "-p", param};
@@ -437,7 +439,7 @@ public class Sen2VMInverseTest
 		try
 		{
 			String nameTest = "testInverseLatLonArea";
-			String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, "inverse");
+			String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.INVERSE);
 
 			// Init source/target SpatialReference and transformation
 			SpatialReference sourceSRS = new SpatialReference();
@@ -479,15 +481,15 @@ public class Sen2VMInverseTest
         try
         {
             String nameTest = "testInverseLocRawNotShifted";
-            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, "inverse");
-            String config = Config.configRawShifts(configTmpInverseTDS2, outputDir, stepBand10m, "inverse", false, true);
+            String outputDir = Config.createTestDir(Config.TDS.TDS2, nameTest, Sen2VMConstants.INVERSE);
+            String config = Config.configRawShifts(configTmpInverseTDS2, outputDir, stepBand10m, Sen2VMConstants.INVERSE, false, true);
             String param = Config.changeParams(paramTmp, detectors, bands, outputDir);
             String[] args = {"-c", config, "-p", param};
             Sen2VM.main(args);
 
             String nameTest2 = "testInverseLocRawShifted";
-            String outputDir2 = Config.createTestDir(Config.TDS.TDS2, nameTest2, "inverse");
-            String config2 = Config.configRawShifts(configTmpInverseTDS2, outputDir2, stepBand10m, "inverse", false, false);
+            String outputDir2 = Config.createTestDir(Config.TDS.TDS2, nameTest2, Sen2VMConstants.INVERSE);
+            String config2 = Config.configRawShifts(configTmpInverseTDS2, outputDir2, stepBand10m, Sen2VMConstants.INVERSE, false, false);
             String param2 = Config.changeParams(paramTmp, detectors, bands, outputDir2);
             String[] args2 = {"-c", config2, "-p", param2};
             Sen2VM.main(args2);
