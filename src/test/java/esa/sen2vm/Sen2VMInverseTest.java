@@ -75,8 +75,8 @@ public class Sen2VMInverseTest
     @Test
     public void testStepInverseLoc()
     {
-        String[] detectors = new String[]{"05"};
-        String[] bands = new String[]{"B01", "B02", "B05"};
+        String[] detectors = {"05"};
+        String[] bands = {"B01", "B02", "B05"};
         double[] testsStepBand10m = new double[]{3000, 6000};
 
         for (double stepBand10m : testsStepBand10m)
@@ -131,8 +131,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseLoc()
     {
-        String[] detectors = new String[]{"01", "02","03","04","05","06","07","08","09","10","11","12"};
-        String[] bands = new String[]{"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
+        String[] detectors = {"01", "02","03","04","05","06","07","08","09","10","11","12"};
+        String[] bands = {"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
         int stepBand10m = 6000;
         try
         {
@@ -168,8 +168,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseGipp()
     {
-        String[] detectors = new String[]{"06"};
-        String[] bands = new String[]{"B02"};
+        String[] detectors = {"06"};
+        String[] bands = {"B02"};
         String GIPP_2 = "src/test/resources/tests/data/GIPP/";
 
        try
@@ -197,8 +197,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseNoRefining()
     {
-        String[] detectors = new String[]{"06"};
-        String[] bands = new String[]{"B01", "B02", "B05"};
+        String[] detectors = {"06"};
+        String[] bands = {"B01", "B02", "B05"};
         int stepBand10m = 6000;
 
         try
@@ -226,8 +226,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseIers()
     {
-        String[] detectors = new String[]{"06"};
-        String[] bands = new String[]{"B02"};
+        String[] detectors = {"06"};
+        String[] bands = {"B02"};
 
         try
         {
@@ -265,16 +265,16 @@ public class Sen2VMInverseTest
         try
         {
             String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testInverseParallelisation_1", Sen2VMConstants.INVERSE);
-            String[] detectorsOrder1 = new String[]{"05", "06"};
-            String[] bandsOrder1 = new String[]{"B01", "B02"};
+            String[] detectorsOrder1 = {"05", "06"};
+            String[] bandsOrder1 = {"B01", "B02"};
             String configOrder1 = Config.config(configTmpInverse, outputDir1, stepBand10m, Sen2VMConstants.INVERSE, false);
             String paramOrder1 = Config.changeParams(paramTmp, detectorsOrder1, bandsOrder1, outputDir1);
             String[] argsOrder1 = {"-c", configOrder1, "-p", paramOrder1};
             Sen2VM.main(argsOrder1);
 
             String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testInverseParallelisation_2", Sen2VMConstants.INVERSE);
-            String[] detectorsOrder2 = new String[]{"06", "05"};
-            String[] bandsOrder2 = new String[]{"B02", "B01"};
+            String[] detectorsOrder2 = {"06", "05"};
+            String[] bandsOrder2 = {"B02", "B01"};
             String configOrder2 = Config.config(configTmpInverse, outputDir2, stepBand10m, Sen2VMConstants.INVERSE, false);
             String paramOrder2 = Config.changeParams(paramTmp, detectorsOrder2, bandsOrder2, outputDir2);
             String[] argsOrder2 = {"-c", configOrder2, "-p", paramOrder2};
@@ -296,8 +296,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseReferentialArea()
     {
-        String[] detectors = new String[]{"02"};
-        String[] bands = new String[]{"B02"};
+        String[] detectors = {"02"};
+        String[] bands = {"B02"};
 
         try
         {
@@ -332,8 +332,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseAreaHandling()
     {
-        String[] detectors = new String[]{"05"};
-        String[] bands = new String[]{"B02"};
+        String[] detectors = {"05"};
+        String[] bands = {"B02"};
 
         try
         {
@@ -367,11 +367,11 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseDem()
     {
-        String[] detectors = new String[]{"08"};
-        String[] bands = new String[]{"B01", "B02"};
-        String[] testsDem = new String[]{"dem_1", "dem_2", "dem_3", "dem_4", "dem_5", "dem_6"};
-        // String[] bands = new String[]{"B01"};
-        // String[] testsDem = new String[]{"dem_4", "dem_5"};
+        String[] detectors = {"08"};
+        String[] bands = {"B01", "B02"};
+        String[] testsDem = {"dem_1", "dem_2", "dem_3", "dem_4", "dem_5", "dem_6"};
+        // String[] bands = {"B01"};
+        // String[] testsDem = {"dem_4", "dem_5"};
         int stepBand10m = 6000;
 
 
@@ -397,8 +397,8 @@ public class Sen2VMInverseTest
             String outputDirRef = Config.createTestDir(Config.TDS.TDS1, nameTestRef, Sen2VMConstants.INVERSE);
             String configRef = Config.config(configTmpInverse, outputDirRef, stepBand10m, Sen2VMConstants.INVERSE, false);
             String paramsRef = Config.changeParams(paramTmp, detectors, bands, outputDirRef);
-            String[] args_ref = {"-c", configRef, "-p", paramsRef};
-            Sen2VM.main(args_ref);
+            String[] argsRef = {"-c", configRef, "-p", paramsRef};
+            Sen2VM.main(argsRef);
 
             for (String testDem : testsDem) {
                 String nameTest = "testInverseDem_" + testDem;
@@ -424,8 +424,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseLatLonAreaBand10m()
 	{
-        String[] detectors = new String[]{"07", "08", "09", "10"};
-		String[] bands = new String[]{"B02"};
+        String[] detectors = {"07", "08", "09", "10"};
+		String[] bands = {"B02"};
         double unitLatLon = 9.00901E-5;
         double stepBand10m = 6000 ;
 
@@ -474,8 +474,8 @@ public class Sen2VMInverseTest
     @Test
     public void testInverseLocRawShifted()
     {
-        String[] detectors = new String[]{"05","06","11","12"};
-        String[] bands = new String[]{"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
+        String[] detectors = {"05","06","11","12"};
+        String[] bands = {"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
         int stepBand10m = 6000;
         try
         {

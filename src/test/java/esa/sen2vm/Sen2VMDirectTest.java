@@ -63,8 +63,8 @@ public class Sen2VMDirectTest
     @Test
     public void testStepDirectLoc()
     {
-        String[] detectors = new String[]{"02"};
-        String[] bands = new String[]{"B01", "B02", "B05"};
+        String[] detectors = {"02"};
+        String[] bands = {"B01", "B02", "B05"};
         int[] testsStepBand10m = new int[]{300, 600}; // corresponding to 3 and 6 kms
 
 
@@ -94,8 +94,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectLoc()
     {
-        String[] detectors = new String[]{"01","02","03","04","05","06","07","08","09","10","11","12"};
-        String[] bands = new String[]{"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
+        String[] detectors = {"01","02","03","04","05","06","07","08","09","10","11","12"};
+        String[] bands = {"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try
@@ -123,8 +123,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectGipp()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"01"};
+        String[] bands = {"B01"};
         String GIPP_2 = "src/test/resources/tests/data/GIPP/";
 
         try
@@ -152,8 +152,8 @@ public class Sen2VMDirectTest
     @Test
     public void testAutoSelectTarGipp()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"01"};
+        String[] bands = {"B01"};
         String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
         String gipp2 = "src/test/resources/tests/data/test_GIPP/";
         File gippDir= new File(gipp2);
@@ -191,8 +191,8 @@ public class Sen2VMDirectTest
     @Test
     public void testNoAutoSelectTarGipp()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"01"};
+        String[] bands = {"B01"};
         String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
         String gipp2 = "src/test/resources/tests/data/test_GIPP/";
         File gippDir= new File(gipp2);
@@ -242,8 +242,8 @@ public class Sen2VMDirectTest
     @Test
     public void testAutoSelectWithMissingGipp()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"01"};
+        String[] bands = {"B01"};
         String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
         String gipp2 = "src/test/resources/tests/data/test_GIPP/";
         File gippDir= new File(gipp2);
@@ -288,8 +288,8 @@ public class Sen2VMDirectTest
     @Test
     public void testAutoSelectWithMissingUntarGipp()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"01"};
+        String[] bands = {"B01"};
         String gippArchive = "src/test/resources/tests/data/archive_GIPP/";
         String gipp2 = "src/test/resources/tests/data/test_GIPP/";
         File gippDir= new File(gipp2);
@@ -343,8 +343,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectGippError()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"01"};
+        String[] bands = {"B01"};
         String gipp2 = "src/test/resources/tests/data/GIPP/";
 
         try
@@ -373,8 +373,8 @@ public class Sen2VMDirectTest
     public void testDirectNoRefining()
     {
 
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B02"};
+        String[] detectors = {"01"};
+        String[] bands = {"B02"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try
@@ -402,8 +402,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectIers()
     {
-        String[] detectors = new String[]{"01"};
-        String[] bands = new String[]{"B02"};
+        String[] detectors = {"01"};
+        String[] bands = {"B02"};
 
         try
         {
@@ -442,16 +442,16 @@ public class Sen2VMDirectTest
         try
         {
             String outputDir1 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_1", Sen2VMConstants.DIRECT);
-            String[] detectorsOrder1 = new String[]{"01", "02"};
-            String[] bandsOrder1 = new String[]{"B01", "B02"};
+            String[] detectorsOrder1 = {"01", "02"};
+            String[] bandsOrder1 = {"B01", "B02"};
             String configOrder1 = Config.config(configTmpDirectTDS1, outputDir1, stepBand10m, Sen2VMConstants.DIRECT, false);
             String paramOrder1 = Config.changeParams(paramTmp, detectorsOrder1, bandsOrder1, outputDir1);
             String[] argsOrder1 = {"-c", configOrder1, "-p", paramOrder1};
             Sen2VM.main(argsOrder1);
 
             String outputDir2 = Config.createTestDir(Config.TDS.TDS1, "testDirectParallelisation_2", Sen2VMConstants.DIRECT);
-            String[] detectorsOrder2 = new String[]{"02", "01"};
-            String[] bandsOrder2 = new String[]{"B02", "B01"};
+            String[] detectorsOrder2 = {"02", "01"};
+            String[] bandsOrder2 = {"B02", "B01"};
             String configOrder2 = Config.config(configTmpDirectTDS1, outputDir2, stepBand10m, Sen2VMConstants.DIRECT, false);
             String paramOrder2 = Config.changeParams(paramTmp, detectorsOrder2, bandsOrder2, outputDir2);
             String[] argsOrder2 = {"-c", configOrder2, "-p", paramOrder2};
@@ -473,9 +473,9 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectDem()
     {
-        String[] detectors = new String[]{"08"};
-        String[] bands = new String[]{"B01"};
-        String[] testsDem = new String[]{"dem_1", "dem_2", "dem_3", "dem_4", "dem_5", "dem_6"};
+        String[] detectors = {"08"};
+        String[] bands = {"B01"};
+        String[] testsDem = {"dem_1", "dem_2", "dem_3", "dem_4", "dem_5", "dem_6"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try
@@ -511,9 +511,9 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectDemNoOverlapping()
     {
-        String[] detectors = new String[]{"08"};
-        String[] bands = new String[]{"B01"};
-        String[] testsDem = new String[]{"COPERNICUS_DEM_AWS"};
+        String[] detectors = {"08"};
+        String[] bands = {"B01"};
+        String[] testsDem = {"COPERNICUS_DEM_AWS"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try
@@ -522,8 +522,8 @@ public class Sen2VMDirectTest
             String outputDirRef = Config.createTestDir(Config.TDS.TDS1, nameTestRef, Sen2VMConstants.DIRECT);
             String configRef = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTestRef, true, outputDirRef);
             String paramsRef = Config.changeParams(paramTmp, detectors, bands, outputDirRef);
-            String[] args_ref = {"-c", configRef, "-p", paramsRef};
-            Sen2VM.main(args_ref);
+            String[] argsRef = {"-c", configRef, "-p", paramsRef};
+            Sen2VM.main(argsRef);
 
             for (String testDem : testsDem)
             {
@@ -552,8 +552,8 @@ public class Sen2VMDirectTest
     {
         Sen2VMException e = assertThrows(Sen2VMException.class, () ->
         {
-            String[] detectors = new String[]{"01","02","03","04","05","06","07","08","09","10","11","12"};
-            String[] bands = new String[]{"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
+            String[] detectors = {"01","02","03","04","05","06","07","08","09","10","11","12"};
+            String[] bands = {"B01","B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
             String testDem = "COPERNICUS_DEM_AWS";
             String nameTest = "testDirectDemFull_" + testDem;
             String outputDir = Config.createTestDir(Config.TDS.TDS1, nameTest, Sen2VMConstants.DIRECT);
@@ -571,10 +571,10 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectLocWithNominalRawShiftIgnored()
     {
-        // String[] detectors = new String[]{"01", "02","03","04","05","06","07","08","09","10","11","12"};
-        // String[] bands = new String[]{"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
-        String[] detectors = new String[]{"06","12"};
-        String[] bands = new String[]{"B04", "B12"};
+        // String[] detectors = {"01", "02","03","04","05","06","07","08","09","10","11","12"};
+        // String[] bands = {"B01", "B02","B03","B04","B05","B06","B07","B08","B8A", "B09","B10","B11","B12"};
+        String[] detectors = {"06","12"};
+        String[] bands = {"B04", "B12"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try
@@ -603,8 +603,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectGippPrdlocError()
     {
-        String[] detectors = new String[]{"05"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"05"};
+        String[] bands = {"B01"};
         String gipp2 = "src/test/resources/tests/data/GIPP_noPRDLOC/";
 
         try
@@ -632,8 +632,8 @@ public class Sen2VMDirectTest
     @Test
     public void testDirectGippPrdlocNoErrorWhenDeactivated()
     {
-        String[] detectors = new String[]{"05"};
-        String[] bands = new String[]{"B01"};
+        String[] detectors = {"05"};
+        String[] bands = {"B01"};
         String gipp2 = "src/test/resources/tests/data/GIPP_noPRDLOC/";
 
         try
@@ -661,8 +661,8 @@ public class Sen2VMDirectTest
     public void testDirectLocRawShifted()
     {
         // ref DATA directly generated with Sen2Vm 1.1.4 using Notebook with same list of bands/detectors. In Sen2VM 1.1.4, shift was not corrected yet
-        String[] detectors = new String[]{"05","06","11","12"};
-        String[] bands = new String[]{"B01","B02","B03","B04","B05","B06", "B07", "B08", "B8A","B09","B10","B11","B12"};
+        String[] detectors = {"05","06","11","12"};
+        String[] bands = {"B01","B02","B03","B04","B05","B06", "B07", "B08", "B8A","B09","B10","B11","B12"};
         int stepBand10m = 600; // corresponding to 6 kms
 
         try
