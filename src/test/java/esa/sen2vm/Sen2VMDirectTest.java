@@ -520,7 +520,7 @@ public class Sen2VMDirectTest
         {
             String nameTestRef = "COPERNICUS_DEM";
             String outputDirRef = Config.createTestDir(Config.TDS.TDS1, nameTestRef, Sen2VMConstants.DIRECT);
-            String configRef = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTestRef, true, outputDir_ref);
+            String configRef = Config.changeDem(configTmpDirectTDS1, "src/test/resources/tests/data/dem_tests/" + nameTestRef, true, outputDirRef);
             String paramsRef = Config.changeParams(paramTmp, detectors, bands, outputDirRef);
             String[] args_ref = {"-c", configRef, "-p", paramsRef};
             Sen2VM.main(args_ref);
