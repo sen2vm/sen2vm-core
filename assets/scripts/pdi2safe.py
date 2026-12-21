@@ -20,10 +20,6 @@ from datetime import datetime, timezone
 #         <safe_metadata.xml>
 # ------------------------------------------------------------------
 
-#ds_file = "YOUR_INPUT_datastrip_metadata.xml" # Example S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE/DATASTRIP/S2C_OPER_MSI_L1B_DS_2BPS_20251022T131154_S20241123T085032_N99.04/S2C_OPER_MTD_L1B_DS_2BPS_20251022T131154_S20241123T085032.xml
-#out_folder = "YOUR_OUTPUT_safe_metadata.xml" # Example S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE/S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE.xml
-# PLEASE RESPECT THE NAMING CONVENTION of the SAFMTD so that gdal can find it.
-
 parser = argparse.ArgumentParser(description="TODO_description")
 
 parser.add_argument("input_ds_file",
