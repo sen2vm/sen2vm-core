@@ -32,16 +32,44 @@ jobs:
             echo 'ERROR: No notebook found under sen2vm-notebook/src' >&2
             exit 1
           fi
+
+          failed_notebooks=()
+
           for notebook in "${notebooks[@]}"; do
-            echo "Executing $notebook"
+            echo "::group::Executing $notebook"
             relative="${notebook#sen2vm-notebook/src/}"
             result="notebook-results/${relative%.ipynb}.executed.ipynb"
             mkdir -p "$(dirname "$result")"
-            jupyter nbconvert --to notebook --execute "$notebook" \
+            if jupyter nbconvert --to notebook --execute "$notebook" \
               --output "$(basename "$result")" \
               --output-dir "$(dirname "$result")" \
-              --ExecutePreprocessor.timeout=1800
+              --ExecutePreprocessor.timeout=1800; then
+              echo "SUCCESS: $notebook"
+            else
+              echo "FAILED: $notebook"
+              failed_notebooks+=("$notebook")
+            fi
+
+            echo "::endgroup::"
           done
+
+          # Final summary
+          echo ""
+          echo "=============================="
+          echo "NOTEBOOK EXECUTION SUMMARY"
+          echo "=============================="
+          echo "Total notebooks: ${#notebooks[@]}"
+          echo "Successful: $((${#notebooks[@]} - ${#failed_notebooks[@]}))"
+          echo "Failed: ${#failed_notebooks[@]}"
+
+          if [ "${#failed_notebooks[@]}" -gt 0 ]; then
+            echo ""
+            echo "Failed notebooks:"
+            printf ' - %s\n' "${failed_notebooks[@]}"
+            exit 1
+          fi
+
+          echo "All notebooks executed successully"
   deploy-version:
     needs: test-notebooks
     if: startsWith(github.ref, 'refs/tags/')
