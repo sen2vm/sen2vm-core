@@ -1,6 +1,9 @@
 from lxml import etree
 import re
-from datetime import datetime
+import os
+import argparse
+from pathlib import Path
+from datetime import datetime, timezone
 
 # ------------------------------------------------------------------
 # The goal of this script is to generate a fake SAF MTD with sufficient information for GDAL to perform orthorectification
@@ -17,12 +20,41 @@ from datetime import datetime
 #         <safe_metadata.xml>
 # ------------------------------------------------------------------
 
-ds_file = "YOUR_INPUT_datastrip_metadata.xml" # Example S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE/DATASTRIP/S2C_OPER_MSI_L1B_DS_2BPS_20251022T131154_S20241123T085032_N99.04/S2C_OPER_MTD_L1B_DS_2BPS_20251022T131154_S20241123T085032.xml
-out_file = "YOUR_OUTPUT_safe_metadata.xml" # Example S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE/S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE.xml
-# PLEASE RESPECT THE NAMING CONVENTION of the SAFMTD so that gdal can find it.
+parser = argparse.ArgumentParser(description="TODO_description")
+
+parser.add_argument("input_ds_file",
+                    type=Path,
+                    help="YOUR_INPUT_datastrip_metadata.xml\n" \
+                    "Example: S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE/DATASTRIP/S2C_OPER_MSI_L1B_DS_2BPS_20251022T131154_S20241123T085032_N99.04/S2C_OPER_MTD_L1B_DS_2BPS_20251022T131154_S20241123T085032.xml"
+                    )
+parser.add_argument("output_folder",
+                    type=Path,
+                    help="Your output folder\n" \
+                        "Example, you safe folder: S2C_MSIL1B_20251022T131154_N9904_R999_20241123T085032.SAFE/"
+                    )
+parser.add_argument("--psd_version",
+                    type=str,
+                    default=None,
+                    help="OPEN your DATASTRIP metadata and copy/paste the PSD version\n" \
+                        "For example: Example: https://psd-15.sentinel2.eo.esa.int/PSD/User_Product_Level-1B.xsd"
+                    )
+
+args = parser.parse_args()
+
+if not args.input_ds_file.is_file():
+    parser.error(f"Input file does not exist or is not a file: {args.input_ds_file}")
+
+if not args.output_folder.is_dir():
+    parser.error(f"Outut directory does not exist or is not a directory: {args.output_folder}")
+
+print("Input file:", args.input_ds_file)
+print("Outut directory:", args.output_folder)
+ds_file = args.input_ds_file
+out_folder = args.output_folder
 
 # OPEN your DATASTRIP metadata and copy/pas the PSD version
 PDMC_NS = "PSD_VERSION" # Example: "https://psd-15.sentinel2.eo.esa.int/PSD/User_Product_Level-1B.xsd"
+
 
 # ------------------------------------------------------------------
 # Parse datastrip
@@ -173,13 +205,60 @@ prod.append(query_options_elem)
 
 
 # ------------------------------------------------------------------
+# Create output filename
+# ------------------------------------------------------------------
+def get_value(tag):
+    for element in root.iter():
+        if element.tag.split("}")[-1] == tag:
+            if element.text:
+                return element.text.strip()
+
+    raise ValueError(f"Missing XML field: {tag}")
+
+# Satellite
+spacecraft = get_value("SPACECRAFT_NAME")
+
+satellite = spacecraft.replace("Sentinel-2", "S2")
+
+# Orbit
+orbit = int(get_value("SENSING_ORBIT_NUMBER"))
+
+# Sensing dates
+sensing_start = get_value("DATASTRIP_SENSING_START")
+sensing_stop = get_value("DATASTRIP_SENSING_STOP")
+
+def format_date(value):
+    dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    return dt.strftime("%Y%m%dT%H%M%S")
+
+# Generation date
+generation_date = datetime.now(timezone.utc)
+
+if isinstance(generation_date, datetime):
+    generation_date = generation_date.strftime("%Y%m%dT%H%M%S")
+
+# Validity dates
+start = format_date(sensing_start)
+stop = format_date(sensing_stop)
+
+
+# ------------------------------------------------------------------
 # Write file
 # ------------------------------------------------------------------
+
+filename = (
+    f"{satellite}_OPER_MTD_SAFL1B_PDMC_"
+    f"{generation_date}_"
+    f"R{orbit:03d}_"
+    f"V{start}_{stop}.xml"
+)
+filename = os.path.join(out_folder,filename)
+
 etree.ElementTree(pdmc).write(
-    out_file,
+    filename,
     xml_declaration=True,
     encoding="UTF-8",
     pretty_print=True
 )
 
-print(f"✅ MTDSAF generated: {out_file}")
+print(f"✅ MTDSAF generated: {filename}")
